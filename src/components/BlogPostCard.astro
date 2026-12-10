@@ -35,7 +35,6 @@ const { title, date, slug, image, views } = Astro.props;
   .blog-post-card {
     display: block;
     text-decoration: none;
-    margin-bottom: 1.5rem;
     transition: transform 0.2s ease;
   }
 
@@ -76,7 +75,7 @@ const { title, date, slug, image, views } = Astro.props;
     font-weight: 400;
     color: var(--text-primary);
     margin: 0 0 0.25rem 0;
-    line-height: 1.4;
+    line-height: 1.5;
   }
 
   .card-meta {
@@ -84,6 +83,8 @@ const { title, date, slug, image, views } = Astro.props;
     align-items: center;
     gap: 0.75rem;
     font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
     color: var(--text-muted);
   }
 
@@ -100,5 +101,15 @@ const { title, date, slug, image, views } = Astro.props;
 
   .card-views svg {
     opacity: 0.7;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-post-card {
+      transition: none;
+    }
+
+    .blog-post-card:hover {
+      transform: none;
+    }
   }
 </style>

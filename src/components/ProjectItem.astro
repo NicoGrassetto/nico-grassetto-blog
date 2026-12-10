@@ -9,33 +9,49 @@ export interface Props {
 const { title, description, badge, href } = Astro.props;
 ---
 
-<div class="project-item">
-  {href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" class="project-link">
-      <span class="project-title">{title}</span>
-      {badge && <span class={`project-badge badge-${badge.toLowerCase()}`}>{badge}</span>}
-    </a>
-  ) : (
+{href ? (
+  <a href={href} target="_blank" rel="noopener noreferrer" class="project-item project-link">
     <div class="project-header">
       <span class="project-title">{title}</span>
       {badge && <span class={`project-badge badge-${badge.toLowerCase()}`}>{badge}</span>}
     </div>
-  )}
-  <p class="project-description">{description}</p>
-</div>
+    <p class="project-description">{description}</p>
+  </a>
+) : (
+  <div class="project-item">
+    <div class="project-header">
+      <span class="project-title">{title}</span>
+      {badge && <span class={`project-badge badge-${badge.toLowerCase()}`}>{badge}</span>}
+    </div>
+    <p class="project-description">{description}</p>
+  </div>
+)}
 
 <style>
   .project-item {
-    margin-bottom: 1rem;
+    display: block;
+    margin-bottom: 1.5rem;
+    text-decoration: none;
   }
 
-  .project-link,
+  .project-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .project-link {
+    transition: transform 0.2s ease;
+  }
+
+  .project-link:hover {
+    transform: translateY(-2px);
+  }
+
   .project-header {
-    display: inline-flex;
+    display: flex;
+    width: 100%;
     align-items: center;
+    justify-content: space-between;
     gap: 0.5rem;
-    text-decoration: none;
-    flex-wrap: wrap;
   }
 
   .project-link:hover .project-title {
@@ -46,46 +62,99 @@ const { title, description, badge, href } = Astro.props;
     color: var(--text-primary);
     font-size: 1rem;
     font-weight: 400;
+    line-height: 1.5;
+    transition: color 0.2s ease;
   }
 
   .project-badge {
     font-size: 0.75rem;
-    font-weight: 500;
-    padding: 0.1rem 0.35rem;
-    border-radius: 6px;
+    font-weight: 700;
+    line-height: 1rem;
+    padding: 0.25rem 0.375rem;
+    border-radius: 4px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-  }
-
-  .badge-accelerator {
-    background-color: #4a3d2d;
-    color: #c9b38a;
-  }
-
-  .badge-demo {
-    background-color: #3d3a4a;
-    color: #b8a9c9;
-  }
-
-  .badge-research {
-    background-color: #2d4a3e;
-    color: #7dcea0;
+    flex-shrink: 0;
+    background-color: var(--badge-bg);
+    color: var(--badge-text);
+    border: 1px solid var(--badge-border);
   }
 
   .badge-tool {
-    background-color: #6b3a3a;
-    color: #ffb3b3;
+    background-color: #211616;
+    color: #d19a95;
+    border-color: #382423;
   }
 
   .badge-app {
-    background-color: #2d4a6b;
-    color: #a3d4ff;
+    background-color: #131b24;
+    color: #8cb8e0;
+    border-color: #223244;
+  }
+
+  .badge-accelerator {
+    background-color: #201b13;
+    color: #c8b084;
+    border-color: #362d1f;
+  }
+
+  .badge-research {
+    background-color: #141e19;
+    color: #85b89e;
+    border-color: #22352c;
+  }
+
+  .badge-demo {
+    background-color: #1b1822;
+    color: #afa2cc;
+    border-color: #2f293d;
+  }
+
+  :global([data-theme="light"]) .badge-tool {
+    background-color: #f1e4e2;
+    color: #874843;
+    border-color: #e2ccc9;
+  }
+
+  :global([data-theme="light"]) .badge-app {
+    background-color: #e3ecf4;
+    color: #2c5d8a;
+    border-color: #c8daea;
+  }
+
+  :global([data-theme="light"]) .badge-accelerator {
+    background-color: #f0eadc;
+    color: #745d31;
+    border-color: #dfd4bd;
+  }
+
+  :global([data-theme="light"]) .badge-research {
+    background-color: #e3eee8;
+    color: #2f684e;
+    border-color: #c8ddd2;
+  }
+
+  :global([data-theme="light"]) .badge-demo {
+    background-color: #eae6f2;
+    color: #574a7a;
+    border-color: #d6cee6;
   }
 
   .project-description {
     margin: 0.25rem 0 0 0;
     font-size: 0.875rem;
+    font-weight: 400;
     color: var(--text-muted);
-    line-height: 1.4;
+    line-height: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-link {
+      transition: none;
+    }
+
+    .project-link:hover {
+      transform: none;
+    }
   }
 </style>

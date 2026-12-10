@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Separator Proposals — Live Comparison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #060606;
+      --text: #ffffff;
+      --text-secondary: #cccccc;
+      --muted: #888888;
+      --border: #1a1a1a;
+      --wire: #343434;
+      --wire-dim: #1e1e1e;
+      --wire-bright: #777777;
+      --accent: #ff6b00;
+      --scanline: rgba(255, 255, 255, 0.03);
+    }
+
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --text: #000000;
+      --text-secondary: #333333;
+      --muted: #666666;
+      --border: #e8e8e8;
+      --wire: #c8c8c8;
+      --wire-dim: #e4e4e4;
+      --wire-bright: #777777;
+      --accent: #ff6b00;
+      --scanline: rgba(0, 0, 0, 0.025);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: var(--bg);
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 1px,
+        var(--scanline) 1px,
+        var(--scanline) 2px
+      );
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.5rem 4rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar h1 {
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .topbar p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .theme-btn {
+      font-family: inherit;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--wire);
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 2rem;
+    }
+
+    @media (max-width: 540px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .demo-col {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .demo-meta {
+      padding: 1.25rem 1.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .demo-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .demo-tag {
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .demo-desc {
+      padding: 0 1.75rem 1.5rem;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .mock-section {
+      padding: 1.15rem 1.75rem;
+    }
+
+    .section-header {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .mock-text {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .sep-host {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ============================================================
+       PROPOSAL 1: PLUCKABLE HARMONIC STRING (Interactive Physics)
+       ============================================================ */
+    .sep-string {
+      height: 36px;
+      cursor: ns-resize;
+    }
+    .sep-string canvas {
+      display: block;
+      width: 100%;
+      height: 36px;
+    }
+
+    /* ============================================================
+       PROPOSAL 2: BRAILLE DOT-TIDE (Typography-Native Wave)
+       ============================================================ */
+    .sep-braille {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      line-height: 1;
+      letter-spacing: 0px;
+      color: var(--wire-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      opacity: 0.75;
+    }
+
+    /* ============================================================
+       PROPOSAL 3: TWIN MOIRÉ INTERFERENCE HAIRLINES
+       ============================================================ */
+    .sep-moire {
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+    .sep-moire canvas {
+      display: block;
+      width: 100%;
+      height: 22px;
+    }
+
+    /* ============================================================
+       PROPOSAL 4: eBOY BAYER PIXEL-DITHER WEAVE
+       ============================================================ */
+    .sep-pixel {
+      height: 18px;
+      display: flex;
+      align-items: center;
+    }
+    .sep-pixel canvas {
+      display: block;
+      width: 100%;
+      height: 12px;
+      image-rendering: pixelated;
+    }
+
+    /* ============================================================
+       PROPOSAL 5: ARCHITECTURAL 45° DRAFTING HATCH
+       ============================================================ */
+    .sep-hatch {
+      height: 16px;
+      display: flex;
+      align-items: center;
+    }
+    .sep-hatch-track {
+      display: flex;
+      width: max-content;
+      animation: hatch-glide 24s linear infinite;
+    }
+    .sep-hatch svg {
+      flex-shrink: 0;
+      display: block;
+    }
+    @keyframes hatch-glide {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-192px, 0, 0); }
+    }
+
+    /* ============================================================
+       PROPOSAL 6: DISTRIBUTED CONSENSUS MICRO-NODES
+       ============================================================ */
+    .sep-nodes {
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+    .sep-nodes canvas {
+      display: block;
+      width: 100%;
+      height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Blog Separator Proposals</h1>
+      <p>Six distinct directions in your exact column width, monospace type, and scanlines. Hover &amp; cross #1 and #4 to test interaction.</p>
+    </div>
+    <button class="theme-btn" id="toggle-theme" type="button">Light Mode</button>
+  </header>
+
+  <main class="grid">
+    <!-- 1. Pluckable Harmonic String -->
+    <article class="demo-col">
+      <div class="demo-meta">
+        <span class="demo-title">1. Pluckable Hairline String</span>
+        <span class="demo-tag">Interactive physics</span>
+      </div>
+      <p class="demo-desc">Whisper-calm breathing horizon at rest. Move your cursor across the line to physically pluck it like a damped guitar string — briefly warming in orange as it vibrates.</p>
+      <div class="mock-section">
+        <div class="section-header">INTRO</div>
+        <div class="mock-text">I'm into Distributed Systems, all things AI, Cloud Computing, and technology.</div>
+      </div>
+      <div class="sep-host sep-string" id="prop-string">
+        <canvas></canvas>
+      </div>
+      <div class="mock-section">
+        <div class="section-header">LINKS</div>
+        <div class="mock-text">@nicograssetto · GitHub · LinkedIn</div>
+      </div>
+    </article>
+
+    <!-- 2. Braille Dot-Tide -->
+    <article class="demo-col">
+      <div class="demo-meta">
+        <span class="demo-title">2. Monospace Braille Tide</span>
+        <span class="demo-tag">Pure typography</span>
+      </div>
+      <p class="demo-desc">Zero SVG — a single line of JetBrains Mono Unicode Braille cells rippling smoothly across the column. Native to CLI/dotfiles culture and silently hypnotic.</p>
+      <div class="mock-section">
+        <div class="section-header">PROJECTS</div>
+        <div class="mock-text">Veloce — CLI AI assistant experience done right.</div>
+      </div>
+      <div class="sep-host sep-braille" id="prop-braille"></div>
+      <div class="mock-section">
+        <div class="section-header">OPEN SOURCE</div>
+        <div class="mock-text">Content-Based Filtering &amp; Claim Extraction Accelerators.</div>
+      </div>
+    </article>
+
+    <!-- 3. Twin Moiré Interference -->
+    <article class="demo-col">
+      <div class="demo-meta">
+        <span class="demo-title">3. Twin Moiré Interference</span>
+        <span class="demo-tag">Counter-drifting waves</span>
+      </div>
+      <p class="demo-desc">Two whisper-thin hairlines of prime-ratio wavelengths counter-drifting slowly, braiding into shifting interference nodes — Kit's calm flow evolved into an optical weave.</p>
+      <div class="mock-section">
+        <div class="section-header">POSTS</div>
+        <div class="mock-text">Understanding encoding · Understanding parsing and serialisation</div>
+      </div>
+      <div class="sep-host sep-moire" id="prop-moire">
+        <canvas></canvas>
+      </div>
+      <div class="mock-section">
+        <div class="section-header">READING LIST</div>
+        <div class="mock-text">Distributed Systems — Maarten van Steen</div>
+      </div>
+    </article>
+
+    <!-- 4. eBoy Bayer Pixel-Dither Weave -->
+    <article class="demo-col">
+      <div class="demo-meta">
+        <span class="demo-title">4. Pixel-Dither Ribbon</span>
+        <span class="demo-tag">eBoy / Shader echo</span>
+      </div>
+      <p class="demo-desc">A 3px crisp pixel grid echoing your eBoy Venice art and homepage shader — a slow monochrome Bayer-dither tide glides across it, waking subtle orange embers under hover.</p>
+      <div class="mock-section">
+        <div class="section-header">INTRO</div>
+        <div class="mock-text">I'm into Distributed Systems, all things AI, Cloud Computing, and technology.</div>
+      </div>
+      <div class="sep-host sep-pixel" id="prop-pixel">
+        <canvas></canvas>
+      </div>
+      <div class="mock-section">
+        <div class="section-header">LINKS</div>
+        <div class="mock-text">@nicograssetto · GitHub · LinkedIn</div>
+      </div>
+    </article>
+
+    <!-- 5. Architectural 45° Drafting Hatch -->
+    <article class="demo-col">
+      <div class="demo-meta">
+        <span class="demo-title">5. Isometric Drafting Hatch</span>
+        <span class="demo-tag">Swiss blueprint</span>
+      </div>
+      <p class="demo-desc">Fine 45° architectural section-cut ticks gliding seamlessly across the column like a precision caliper — ultra-restrained, monochrome, razor-sharp.</p>
+      <div class="mock-section">
+        <div class="section-header">PROJECTS</div>
+        <div class="mock-text">Venture — Evidence-backed business plans harness.</div>
+      </div>
+      <div class="sep-host sep-hatch" id="prop-hatch"></div>
+      <div class="mock-section">
+        <div class="section-header">OPEN SOURCE</div>
+        <div class="mock-text">Information Consistency Engine (ICE).</div>
+      </div>
+    </article>
+
+    <!-- 6. Distributed Micro-Nodes -->
+    <article class="demo-col">
+      <div class="demo-meta">
+        <span class="demo-title">6. Consensus Micro-Nodes</span>
+        <span class="demo-tag">Distributed rhythm</span>
+      </div>
+      <p class="demo-desc">A barely-there rail punctuated by crisp 2px nodes that pass a quiet luminance ripple from node to node — like Raft heartbeats stripped to pure Swiss minimalism.</p>
+      <div class="mock-section">
+        <div class="section-header">POSTS</div>
+        <div class="mock-text">Designing for Throughput: PTU Capacity Planning</div>
+      </div>
+      <div class="sep-host sep-nodes" id="prop-nodes">
+        <canvas></canvas>
+      </div>
+      <div class="mock-section">
+        <div class="section-header">READING LIST</div>
+        <div class="mock-text">Designing Data-Intensive Applications — Martin Kleppmann</div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const html = document.documentElement;
+    const toggleBtn = document.getElementById('toggle-theme');
+    toggleBtn.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      toggleBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
+
+    function themeColors() {
+      const dark = html.getAttribute('data-theme') !== 'light';
+      return {
+        wire: dark ? '#2f2f2f' : '#cccccc',
+        wireSoft: dark ? '#1f1f1f' : '#e2e2e2',
+        wireBright: dark ? '#888888' : '#555555',
+        accent: '#ff6b00',
+        dark,
+      };
+    }
+
+    function sizeCanvas(canvas, cssHeight) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.parentElement.clientWidth;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(cssHeight * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(cssHeight * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h: cssHeight };
+    }
+
+    /* --- 1. Pluckable Hairline String --- */
+    (() => {
+      const host = document.getElementById('prop-string');
+      const canvas = host.querySelector('canvas');
+      let pluckX = 0.5;
+      let amp = 0;
+      let vel = 0;
+      let lastY = null;
+
+      host.addEventListener('pointermove', (e) => {
+        const rect = host.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = e.clientY - rect.top;
+        const mid = rect.height / 2;
+        if (lastY !== null && ((lastY <= mid && y > mid) || (lastY >= mid && y < mid))) {
+          const impulse = Math.max(-13, Math.min(13, (y - lastY) * 1.4));
+          pluckX = Math.max(0.08, Math.min(0.92, x));
+          vel += impulse * 0.42;
+        } else if (Math.abs(y - mid) < 8 && Math.abs(vel) < 0.25) {
+          pluckX = Math.max(0.08, Math.min(0.92, x));
+          amp += (y - mid) * 0.14;
+        }
+        lastY = y;
+      });
+      host.addEventListener('pointerleave', () => { lastY = null; });
+
+      function draw(t) {
+        const { ctx, w, h } = sizeCanvas(canvas, 36);
+        const { wire, accent } = themeColors();
+        ctx.clearRect(0, 0, w, h);
+
+        // Spring-damper physics
+        const force = -0.11 * amp;
+        vel = (vel + force) * 0.945;
+        amp += vel;
+
+        const energy = Math.min(1, Math.abs(amp) / 8);
+        const mid = h / 2;
+
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const nx = x / w;
+          // Gentle ambient standing breath
+          const ambient = Math.sin(nx * Math.PI * 3 + t * 0.0009) * Math.sin(nx * Math.PI) * 1.4;
+          // Pluck envelope centered near pluckX
+          const dist = Math.abs(nx - pluckX);
+          const env = Math.exp(-dist * dist * 16) * Math.sin(nx * Math.PI);
+          const y = mid + ambient + amp * env;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        ctx.strokeStyle = wire;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (energy > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = energy * 0.9;
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      window.__draw1 = draw;
+    })();
+
+    /* --- 2. Monospace Braille Tide --- */
+    (() => {
+      const host = document.getElementById('prop-braille');
+      // 4 vertical dot rows inside each 2-column Braille cell (U+2800)
+      const leftBits = [0x01, 0x02, 0x04, 0x40];
+      const rightBits = [0x08, 0x10, 0x20, 0x80];
+
+      function draw(t) {
+        const cols = Math.ceil(host.clientWidth / 8.4) + 2;
+        const time = t * 0.0014;
+        let out = '';
+        for (let c = 0; c < cols; c++) {
+          const x1 = c * 2;
+          const x2 = c * 2 + 1;
+          const y1 = Math.round((Math.sin(x1 * 0.16 - time) * 0.5 + Math.sin(x1 * 0.07 + time * 0.45) * 0.5) * 1.45 + 1.5);
+          const y2 = Math.round((Math.sin(x2 * 0.16 - time) * 0.5 + Math.sin(x2 * 0.07 + time * 0.45) * 0.5) * 1.45 + 1.5);
+          const r1 = Math.max(0, Math.min(3, y1));
+          const r2 = Math.max(0, Math.min(3, y2));
+          out += String.fromCharCode(0x2800 | leftBits[r1] | rightBits[r2]);
+        }
+        host.textContent = out;
+      }
+      window.__draw2 = draw;
+    })();
+
+    /* --- 3. Twin Moiré Interference Hairlines --- */
+    (() => {
+      const host = document.getElementById('prop-moire');
+      const canvas = host.querySelector('canvas');
+
+      function draw(t) {
+        const { ctx, w, h } = sizeCanvas(canvas, 22);
+        const { wire, wireSoft } = themeColors();
+        ctx.clearRect(0, 0, w, h);
+        const mid = h / 2;
+        const s = t * 0.00055;
+
+        const waves = [
+          { freq: 0.075, speed: s, amp: 4.5, color: wire, alpha: 0.95 },
+          { freq: 0.052, speed: -s * 0.78, amp: 4.5, color: wireSoft, alpha: 0.9 },
+        ];
+
+        for (const wave of waves) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 2) {
+            const y = mid + Math.sin(x * wave.freq + wave.speed) * wave.amp;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.save();
+          ctx.globalAlpha = wave.alpha;
+          ctx.strokeStyle = wave.color;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      window.__draw3 = draw;
+    })();
+
+    /* --- 4. eBoy Bayer Pixel-Dither Ribbon --- */
+    (() => {
+      const host = document.getElementById('prop-pixel');
+      const canvas = host.querySelector('canvas');
+      const bayer = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+      ];
+      let hoverX = -999;
+
+      host.addEventListener('pointermove', (e) => {
+        hoverX = e.clientX - host.getBoundingClientRect().left;
+      });
+      host.addEventListener('pointerleave', () => { hoverX = -999; });
+
+      function draw(t) {
+        const pitch = 3;
+        const rows = 4;
+        const w = host.clientWidth;
+        const cols = Math.ceil(w / pitch);
+        if (canvas.width !== cols * pitch || canvas.height !== rows * pitch) {
+          canvas.width = cols * pitch;
+          canvas.height = rows * pitch;
+        }
+        const ctx = canvas.getContext('2d');
+        const { dark } = themeColors();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const time = t * 0.0011;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const px = c * pitch;
+            const wave = Math.sin(c * 0.14 - time) * 0.5 + 0.5;
+            const rowCenter = 1 - Math.abs(r - 1.5) / 2.2;
+            const intensity = wave * rowCenter;
+            const threshold = bayer[r % 3][c % 4] / 16;
+
+            const dist = Math.abs(px - hoverX);
+            const probe = hoverX >= 0 ? Math.max(0, 1 - dist / 54) : 0;
+
+            if (intensity + probe * 0.35 > threshold + 0.18) {
+              if (probe > 0.35 && ((c + r) % 2 === 0 || probe > 0.7)) {
+                ctx.fillStyle = `rgba(255, 107, 0, ${(0.45 + probe * 0.55).toFixed(2)})`;
+              } else {
+                const alpha = (0.14 + intensity * 0.34).toFixed(2);
+                ctx.fillStyle = dark ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
+              }
+              ctx.fillRect(px, r * pitch, pitch - 1, pitch - 1);
+            }
+          }
+        }
+      }
+      window.__draw4 = draw;
+    })();
+
+    /* --- 5. Isometric 45° Drafting Hatch --- */
+    (() => {
+      const host = document.getElementById('prop-hatch');
+      const tileW = 192;
+      const step = 12;
+      let lines = '';
+      for (let x = -12; x <= tileW + 12; x += step) {
+        lines += `<line x1="${x}" y1="12" x2="${x + 8}" y2="4" />`;
+      }
+      const svg = `<svg width="${tileW}" height="16" viewBox="0 0 ${tileW} 16" stroke="var(--wire)" stroke-width="1" fill="none">${lines}</svg>`;
+      host.innerHTML = `<div class="sep-hatch-track">${svg.repeat(6)}</div>`;
+    })();
+
+    /* --- 6. Distributed Consensus Micro-Nodes --- */
+    (() => {
+      const host = document.getElementById('prop-nodes');
+      const canvas = host.querySelector('canvas');
+
+      function draw(t) {
+        const { ctx, w, h } = sizeCanvas(canvas, 22);
+        const { wireSoft, wire, wireBright, accent } = themeColors();
+        ctx.clearRect(0, 0, w, h);
+        const mid = Math.floor(h / 2) + 0.5;
+
+        // Subtle baseline rail
+        ctx.strokeStyle = wireSoft;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, mid);
+        ctx.lineTo(w, mid);
+        ctx.stroke();
+
+        // Evenly spaced micro-nodes with passing consensus wave
+        const spacing = 22;
+        const count = Math.floor(w / spacing);
+        const offset = (w - (count - 1) * spacing) / 2;
+        const phase = (t * 0.00022) % 1;
+        const waveX = phase * (w + 180) - 90;
+
+        for (let i = 0; i < count; i++) {
+          const x = Math.round(offset + i * spacing);
+          const dist = Math.abs(x - waveX);
+          const energy = Math.exp(-(dist * dist) / (2 * 36 * 36));
+          const size = energy > 0.55 ? 3 : 2;
+          const half = size / 2;
+
+          if (energy > 0.65) {
+            ctx.fillStyle = accent;
+            ctx.globalAlpha = 0.35 + energy * 0.65;
+          } else if (energy > 0.15) {
+            ctx.fillStyle = wireBright;
+            ctx.globalAlpha = 0.5 + energy * 0.5;
+          } else {
+            ctx.fillStyle = wire;
+            ctx.globalAlpha = 0.9;
+          }
+          ctx.fillRect(x - half, mid - half, size, size);
+        }
+        ctx.globalAlpha = 1;
+      }
+      window.__draw6 = draw;
+    })();
+
+    function tick(t) {
+      window.__draw1(t);
+      window.__draw2(t);
+      window.__draw3(t);
+      window.__draw4(t);
+      window.__draw6(t);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+---
+export interface Props {
+	/** Seconds for one seamless 192px tile glide */
+	duration?: number;
+	/** Initial negative offset (seconds) to stagger phase across columns */
+	offset?: number;
+	/** Additional CSS classes for responsive placement */
+	class?: string;
+}
+
+const {
+	duration = 24,
+	offset = 0,
+	class: className = '',
+} = Astro.props;
+
+const TILE_WIDTH = 192;
+const HEIGHT = 16;
+const STEP = 12;
+const TILE_COUNT = 9;
+
+const segments: string[] = [];
+for (let x = 0; x < TILE_WIDTH; x += STEP) {
+	segments.push(`M ${x} 12 l 8 -8`);
+}
+const hatchPath = segments.join(' ');
+const tiles = Array.from({ length: TILE_COUNT });
+---
+
+<div
+	class:list={['hatch-divider', className]}
+	role="separator"
+	aria-orientation="horizontal"
+	data-hatch-divider
+	style={`--hatch-tile: ${TILE_WIDTH}px; --hatch-duration: ${duration}s; --hatch-offset: ${offset}s;`}
+>
+	<div class="hatch-track" aria-hidden="true">
+		{tiles.map(() => (
+			<svg
+				class="hatch-tile"
+				width={TILE_WIDTH}
+				height={HEIGHT}
+				viewBox={`0 0 ${TILE_WIDTH} ${HEIGHT}`}
+				fill="none"
+				xmlns="http://www.w3.org/2000/svg"
+			>
+				<path d={hatchPath} class="hatch-path" />
+			</svg>
+		))}
+	</div>
+</div>
+
+<script>
+	const dividers = [...document.querySelectorAll<HTMLElement>('[data-hatch-divider]')];
+	const offscreenState = new WeakMap<HTMLElement, boolean>();
+
+	function syncPausedState(el: HTMLElement) {
+		const paused = document.hidden || offscreenState.get(el) === true;
+		el.dataset.paused = paused ? 'true' : 'false';
+	}
+
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				const target = entry.target as HTMLElement;
+				offscreenState.set(target, !entry.isIntersecting);
+				syncPausedState(target);
+			}
+		},
+		{ rootMargin: '80px 0px' },
+	);
+
+	for (const divider of dividers) {
+		observer.observe(divider);
+	}
+
+	document.addEventListener('visibilitychange', () => {
+		for (const divider of dividers) {
+			syncPausedState(divider);
+		}
+	});
+</script>
+
+<style>
+	.hatch-divider {
+		position: relative;
+		width: 100%;
+		height: 16px;
+		margin: 50px 0;
+		flex-shrink: 0;
+		overflow: hidden;
+		user-select: none;
+		contain: layout paint style;
+	}
+
+	@media (max-width: 768px) {
+		.hatch-divider {
+			margin: 2rem 0;
+		}
+	}
+
+	.hatch-track {
+		display: flex;
+		width: max-content;
+		pointer-events: none;
+		animation: hatch-glide var(--hatch-duration, 24s) linear var(--hatch-offset, 0s) infinite;
+	}
+
+	.hatch-tile {
+		display: block;
+		width: var(--hatch-tile, 192px);
+		height: 16px;
+		flex-shrink: 0;
+	}
+
+	.hatch-path {
+		stroke: var(--divider-hatch);
+		stroke-width: 1;
+		transition: stroke 220ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.hatch-divider:hover .hatch-path {
+		stroke: var(--divider-hatch-hover);
+	}
+
+	.hatch-divider[data-paused="true"] .hatch-track {
+		animation-play-state: paused;
+	}
+
+	@keyframes hatch-glide {
+		from {
+			transform: translate3d(0, 0, 0);
+		}
+		to {
+			transform: translate3d(calc(-1 * var(--hatch-tile, 192px)), 0, 0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hatch-track {
+			animation: none;
+		}
+	}
+</style>

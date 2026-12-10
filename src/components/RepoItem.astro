@@ -8,24 +8,35 @@ export interface Props {
 const { name, description, href } = Astro.props;
 ---
 
-<div class="repo-item">
-  {href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" class="repo-link">
-      <span class="repo-name">{name}</span>
-    </a>
-  ) : (
+{href ? (
+  <a href={href} target="_blank" rel="noopener noreferrer" class="repo-item repo-link">
     <span class="repo-name">{name}</span>
-  )}
-  <p class="repo-description">{description}</p>
-</div>
+    <p class="repo-description">{description}</p>
+  </a>
+) : (
+  <div class="repo-item">
+    <span class="repo-name">{name}</span>
+    <p class="repo-description">{description}</p>
+  </div>
+)}
 
 <style>
   .repo-item {
-    margin-bottom: 1rem;
+    display: block;
+    margin-bottom: 1.5rem;
+    text-decoration: none;
+  }
+
+  .repo-item:last-child {
+    margin-bottom: 0;
   }
 
   .repo-link {
-    text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+
+  .repo-link:hover {
+    transform: translateY(-2px);
   }
 
   .repo-link:hover .repo-name {
@@ -33,15 +44,29 @@ const { name, description, href } = Astro.props;
   }
 
   .repo-name {
+    display: block;
     color: var(--text-primary);
     font-size: 1rem;
     font-weight: 400;
+    line-height: 1.5;
+    transition: color 0.2s ease;
   }
 
   .repo-description {
     margin: 0.25rem 0 0 0;
     font-size: 0.875rem;
+    font-weight: 400;
     color: var(--text-muted);
-    line-height: 1.4;
+    line-height: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .repo-link {
+      transition: none;
+    }
+
+    .repo-link:hover {
+      transform: none;
+    }
   }
 </style>

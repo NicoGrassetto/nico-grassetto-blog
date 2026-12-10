@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import ProjectItem from '../../components/ProjectItem.astro';
 import RepoItem from '../../components/RepoItem.astro';
 import BlogPostCard from '../../components/BlogPostCard.astro';
+import HatchDivider from '../../components/HatchDivider.astro';
 import artworkImage from '../../assets/images/eboy-pixorama-wallpaper-venice-v2@1x.png';
 import { getPublishedPosts } from '../../utils/getPublishedPosts';
 
@@ -65,6 +66,7 @@ const books = [
 					I'm into Distributed Systems, all things AI, Cloud Computing, and more generally technology.
 				</p>
 			</div>
+			<HatchDivider duration={24} offset={-3} />
 			<div class="column-section">
 				<h2 class="section-header">LINKS</h2>
 				<ul class="links-list">
@@ -101,6 +103,7 @@ const books = [
 
 		<!-- Column 2: Projects + Open Source -->
 		<div class="column">
+			<HatchDivider class="column-break-mobile" duration={24} offset={-7} />
 			<div class="column-section">
 				<h2 class="section-header">PROJECTS</h2>
 				{projects.map((project) => (
@@ -112,6 +115,7 @@ const books = [
 					/>
 				))}
 			</div>
+			<HatchDivider duration={24} offset={-11} />
 			<div class="column-section">
 				<h2 class="section-header">OPEN SOURCE</h2>
 				{repos.map((repo) => (
@@ -126,6 +130,7 @@ const books = [
 
 		<!-- Column 3: Blog Posts + Reading List -->
 		<div class="column">
+			<HatchDivider class="column-break-mobile" duration={24} offset={-15} />
 			<div class="column-section">
 				<h2 class="section-header">POSTS</h2>
 				<div class="blog-posts-grid">
@@ -139,6 +144,7 @@ const books = [
 					))}
 				</div>
 			</div>
+			<HatchDivider duration={24} offset={-19} />
 			<div class="column-section">
 				<h2 class="section-header">READING LIST</h2>
 				<ul class="reading-list">
@@ -168,29 +174,35 @@ const books = [
 		margin: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: 1.5rem;
 	}
 
 	.book-item {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
-		padding: 0.5rem 0;
-		border-bottom: 1px solid var(--border-color);
-	}
-
-	.book-item:last-child {
-		border-bottom: none;
+		gap: 0.25rem;
 	}
 
 	.book-title {
 		color: var(--text-primary);
-		font-weight: 500;
-		font-size: 0.95rem;
+		font-weight: 400;
+		font-size: 1rem;
+		line-height: 1.5;
 	}
 
 	.book-author {
-		color: var(--text-secondary);
-		font-size: 0.8rem;
+		color: var(--text-muted);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	:global(.column-break-mobile) {
+		display: none;
+	}
+
+	@media (max-width: 768px) {
+		:global(.column-break-mobile) {
+			display: block;
+		}
 	}
 </style>
