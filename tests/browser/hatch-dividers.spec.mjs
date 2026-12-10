@@ -87,3 +87,26 @@ test('toggles dark and light themes via the top-right swatch and persists across
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('does not change hatch divider appearance on hover', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/blog/');
+
+  const divider = page.locator('[data-hatch-divider]:visible').first();
+  const path = divider.locator('.hatch-path').first();
+  const readStroke = () => path.evaluate((el) => getComputedStyle(el).stroke);
+
+  const darkBefore = await readStroke();
+  await divider.hover();
+  await page.waitForTimeout(300);
+  expect(await readStroke()).toBe(darkBefore);
+
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.mouse.move(0, 0);
+
+  const lightBefore = await readStroke();
+  await divider.hover();
+  await page.waitForTimeout(300);
+  expect(await readStroke()).toBe(lightBefore);
+});

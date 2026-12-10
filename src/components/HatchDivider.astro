@@ -116,11 +116,6 @@ const tiles = Array.from({ length: TILE_COUNT });
 	.hatch-path {
 		stroke: var(--divider-hatch);
 		stroke-width: 1;
-		transition: stroke 220ms cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.hatch-divider:hover .hatch-path {
-		stroke: var(--divider-hatch-hover);
 	}
 
 	.hatch-divider[data-paused="true"] .hatch-track {
