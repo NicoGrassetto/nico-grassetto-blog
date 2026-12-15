@@ -97,6 +97,24 @@
   passed.
 - Standard startup is unchanged.
 
+## 2026-12-15: Copyedit and annotate the flow draft
+
+- Corrected spelling, grammar, punctuation, and broken list formatting in
+  `finding-flow-in-the-era-of-agentic-development.md`, preserving the author's
+  arguments and leaving unfinished thoughts visibly incomplete.
+- Added article-local highlights and a labelled key for flow and ownership,
+  engineering responsibility, AI limitations, and practical workflow. The
+  article remains a draft; its title, date, and route are unchanged.
+- Baseline and final `npm test` passed all 14 production checks. Browser
+  verification confirmed the corrected draft renders, all four highlight
+  categories are present, and neither theme overflows at 390px or 1440px.
+  Highlight contrast exceeded 9:1 in both themes. Desktop/mobile screenshots
+  were reviewed; the design detector and `git diff --check` reported no issues.
+- Astro emitted a duplicate-ID warning for this draft during the final build,
+  but the build and checks passed. Paper claims and reference metadata were
+  not fact-checked as part of this copyedit.
+- Standard startup is unchanged. These draft edits have not been pushed.
+
 ## 2026-12-15: Remove six draft posts
 
 - Deleted the JWT, OpenID Connect, gRPC, Agentic AI, generative AI evaluation,
