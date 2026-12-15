@@ -1,0 +1,25 @@
+# Progress
+
+## 2026-12-15: Blog homepage routing
+
+- Startup: working directory and recent commits reviewed; worktree was clean.
+  `PROGRESS.md` and `FEATURES.md` did not previously exist.
+- Baseline: `npm test` passed all 12 checks before changes.
+- Configured Astro's `/` redirect to `/blog/`, compatible with static GitHub
+  Pages deployment through a zero-delay HTML refresh.
+- Moved the old landing page unchanged except for an archive comment to
+  `src/archive/landing.astro`. It has no public route; original runtime assets
+  and existing case studies remain intact.
+- Updated the README and production regression check for the new routing.
+- Verification: `npm test` passed all 12 checks after changes.
+  A Chromium check against `npm run preview -- --host 127.0.0.1 --port 4349`
+  followed `/` to `/blog/`, found all three blog columns and no landing canvas,
+  and confirmed `/archive/landing/` and `/landing/` return 404.
+  `git diff --check` passed.
+- The design detector reported only advisory typography/copy warnings in the
+  preserved, unpublished landing page; no redesign was made.
+- Standard startup remains `npm install` then `npm run dev`; production checks
+  remain `npm test`.
+- Next step: merge to `main` for the existing GitHub Pages deployment, then
+  verify the redirect on the custom domain. No live deployment was performed
+  in this session.

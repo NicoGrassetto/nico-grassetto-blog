@@ -32,14 +32,12 @@ const rssItems = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) 
   date: Date.parse(rssField(item, 'pubDate')),
 }));
 
-test('the landing page links to the blog, RSS, and latest published article', () => {
-  assert.match(homepage, /<h1 id="hero-title">Pragmatic Artificial Intelligence<\/h1>/);
-  assert.match(homepage, /href="\/blog\/">Blog<\/a>/);
-  assert.match(homepage, /type="application\/rss\+xml"[^>]*href="\/feed"/);
-  assert.match(homepage, /rel="canonical" href="https:\/\/www\.nicograssetto\.com\/"/);
-  const announcement = homepage.match(/class="announcement-link" href="([^"]+)"/);
-  assert.ok(announcement);
-  assert.equal(announcement[1], new URL(rssItems[0].link).pathname);
+test('the homepage immediately redirects to the blog without publishing the archived landing page', () => {
+  assert.match(homepage, /http-equiv="refresh" content="0;url=\/blog\/"/);
+  assert.match(homepage, /href="\/blog\/"/);
+  assert.doesNotMatch(homepage, /Pragmatic Artificial Intelligence|systems-canvas|\/assets\/(?:styles\.css|three\.js|site\.js)/);
+  assert.ok(!existsSync(path.join(dist, 'archive')), 'Archived source must not be published');
+  assert.ok(!existsSync(path.join(dist, 'landing')), 'Landing page must not have a public route');
 });
 
 test('existing article URLs and RSS identifiers remain unchanged', () => {
@@ -68,7 +66,7 @@ test('blog posts omit descriptions without removing site or RSS channel descript
     assert.doesNotMatch(item, /<description\b/);
   }
   assert.match(feed, /<description>[^<]+<\/description>/);
-  for (const page of [homepage, blog, readOutput('about/index.html')]) {
+  for (const page of [blog, readOutput('about/index.html')]) {
     assert.match(page, /<meta\b[^>]*name="description"[^>]*content="[^"]+"/);
   }
 });

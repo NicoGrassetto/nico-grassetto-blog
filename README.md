@@ -1,6 +1,6 @@
 # Nico Grassetto - Personal Website & Blog
 
-My personal website and blog, built with Astro. The homepage introduces my work, and the blog is where I write about whatever catches my interest. Feel free to use the code as a template, removing my personal content first.
+My personal website and blog, built with Astro. The homepage redirects directly to the blog, where I write about whatever catches my interest. Feel free to use the code as a template, removing my personal content first.
 
 **Live site:** [www.nicograssetto.com](https://www.nicograssetto.com)
 
@@ -15,11 +15,12 @@ My personal website and blog, built with Astro. The homepage introduces my work,
 │   └── case-studies/    # Static case-study pages with their original .html URLs
 ├── src/
 │   ├── assets/          # Optimized images
+│   ├── archive/         # Preserved landing page source, not published
 │   ├── components/      # Astro components
 │   ├── content/
 │   │   └── blog/        # Blog posts (Markdown/MDX)
 │   ├── layouts/         # Page layouts
-│   ├── pages/           # Homepage, blog index, articles, about page, and RSS
+│   ├── pages/           # Blog index, articles, about page, and RSS
 │   └── utils/           # Utility functions
 ├── tests/               # Production URL, RSS, and asset regression checks
 └── package.json
@@ -27,16 +28,16 @@ My personal website and blog, built with Astro. The homepage introduces my work,
 
 ## Pages and Content
 
-- `/` is the personal landing page in [src/pages/index.astro](src/pages/index.astro).
-- `/blog/` preserves the original three-column blog homepage, including the profile, projects, posts, reading list, and styling, in [src/pages/blog/index.astro](src/pages/blog/index.astro). The name in the introduction links back to the personal landing page.
+- `/` immediately redirects to `/blog/`, configured in [astro.config.mjs](astro.config.mjs). GitHub Pages serves Astro's generated zero-delay HTML redirect, not a server-side HTTP redirect.
+- `/blog/` preserves the original three-column blog homepage, including the profile, projects, posts, reading list, and styling, in [src/pages/blog/index.astro](src/pages/blog/index.astro). The name in the introduction links to `/`, which redirects back to the blog.
 - `/blog/<slug>` keeps the existing article URLs. Posts remain in [src/content/blog/](src/content/blog/); do not rename existing slugs when reorganizing the site.
 - `/feed` remains the RSS subscription URL, with unchanged article links and GUIDs.
 - `/about` and the existing preview pages remain available.
 - `/case-studies/*.html` serves the imported [case studies](public/case-studies/) without changing their URL format.
 
-The landing page and its runtime assets were imported from [NicoGrassetto/homepage](https://github.com/NicoGrassetto/homepage/tree/130cbc1207c2c5b9e9f711e9cbd278372c7c067d). Its styles and scripts are separate from the blog's [Layout.astro](src/layouts/Layout.astro), so homepage animations and styles are not loaded on articles.
+The former landing page is preserved in [src/archive/landing.astro](src/archive/landing.astro), outside Astro's routable `src/pages/` directory. It is not built or accessible through a public page URL. Its original runtime assets remain in `public/assets/` for reference, but are not loaded by the blog or articles. The landing page and its runtime assets were imported from [NicoGrassetto/homepage](https://github.com/NicoGrassetto/homepage/tree/130cbc1207c2c5b9e9f711e9cbd278372c7c067d).
 
-The homepage's latest-post announcement, the blog listing, and RSS share [getPublishedPosts](src/utils/getPublishedPosts.ts). They exclude drafts and sort newest first. The existing development-only draft article previews remain unchanged.
+The blog listing and RSS share [getPublishedPosts](src/utils/getPublishedPosts.ts). They exclude drafts and sort newest first. The existing development-only draft article previews remain unchanged.
 
 ## Commands
 
@@ -56,7 +57,7 @@ The existing [GitHub Pages workflow](.github/workflows/deploy.yml) builds and de
 
 Keep the custom domain attached to this repository. [astro.config.mjs](astro.config.mjs) retains `site: 'https://www.nicograssetto.com'` and `base: '/'`; `/blog/` is a page route, not the site's base path. Preserve the existing apex/`www` domain handling rather than moving articles to another host.
 
-Before publishing routing changes, run `npm test` and preview the homepage, blog, article back links, case studies, mobile navigation, and contact form. After deployment, verify the custom domain and any older `github.io` links that have been shared.
+Before publishing routing changes, run `npm test` and preview the homepage redirect, blog, article back links, and case studies. The archived landing page's navigation and contact form are no longer public. After deployment, verify the custom domain and any older `github.io` links that have been shared.
 
 ## Resources
 

@@ -8,6 +8,9 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: 'https://www.nicograssetto.com',
   base: '/',
+  redirects: {
+    '/': '/blog/',
+  },
   integrations: [mdx()],
   markdown: {
     shikiConfig: {
