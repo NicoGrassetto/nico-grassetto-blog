@@ -96,7 +96,7 @@ test('the blog preserves the original three-column design and sections', () => {
   assert.doesNotMatch(blog, /ascii-loader|loader-bar|loader-complete|loader-link|LATEST POST/);
   const sections = [...blog.matchAll(/<h2 class="section-header"[^>]*>([^<]+)<\/h2>/g)].map(([, title]) => title);
   assert.deepEqual(sections, ['BIO', 'LINKS', 'PROJECTS', 'OPEN SOURCE', 'POSTS', 'READING LIST']);
-  assert.match(blog, /<dt class="bio-year"[^>]*>1984<\/dt>\s*<dd class="bio-detail"[^>]*>Born in Brussels, Belgium\.<\/dd>/);
+  assert.match(blog, /<dt class="bio-year"[^>]*>1999<\/dt>\s*<dd class="bio-detail"[^>]*>Born in Brussels, Belgium\.<\/dd>/);
   assert.match(blog, /<dt class="bio-year"[^>]*>2023<\/dt>\s*<dd class="bio-detail"[^>]*>Completed a Bachelor(?:'|&#39;)s degree in Data Science and Artificial Intelligence<\/dd>/);
   assert.doesNotMatch(blog, /Discopilot|Project Helix|Event Driven Document Processing|class="(?:reading-list|book-item)"/);
 });
