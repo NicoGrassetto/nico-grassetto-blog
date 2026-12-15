@@ -33,6 +33,11 @@ const links = [
 	{ name: "Discord", href: "https://discord.gg/", icon: "discord" },
 ];
 
+const bioTimeline = [
+	{ year: "1984", detail: "Born in Brussels, Belgium." },
+	{ year: "2023", detail: "Completed a Bachelor's degree in Data Science and Artificial Intelligence" },
+];
+
 // const books = [
 // 	{ title: "Distributed Systems", author: "Maarten van Steen" },
 // 	{ title: "Supercommunicators", author: "Charles Duhigg" },
@@ -71,6 +76,14 @@ const links = [
 				<p class="profile-bio" style="margin-top: 1rem;">
 					I'm into Distributed Systems, all things AI, Cloud Computing, and more generally technology.
 				</p>
+				<dl class="bio-timeline">
+					{bioTimeline.map((entry) => (
+						<div class="bio-entry">
+							<dt class="bio-year">{entry.year}</dt>
+							<dd class="bio-detail">{entry.detail}</dd>
+						</div>
+					))}
+				</dl>
 			</div>
 			<HatchDivider duration={24} offset={-3} />
 			<div class="column-section">
@@ -169,6 +182,35 @@ const links = [
 </Layout>
 
 <style>
+	.bio-timeline {
+		margin: 1.5rem 0 0 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.bio-entry {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.bio-year {
+		color: var(--text-muted);
+		font-size: 0.875rem;
+		font-weight: 400;
+		line-height: 1.25rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.bio-detail {
+		margin: 0;
+		color: var(--text-secondary);
+		font-size: 1rem;
+		font-weight: 400;
+		line-height: 1.5;
+	}
+
 	/* Reading List Styles */
 	.reading-list-intro {
 		color: var(--text-secondary);
