@@ -1,21 +1,48 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
 export interface Props {
   name: string;
   description: string;
   href?: string;
+  logo?: ImageMetadata;
+  logoAlt?: string;
 }
 
-const { name, description, href } = Astro.props;
+const { name, description, href, logo, logoAlt = '' } = Astro.props;
 ---
 
 {href ? (
   <a href={href} target="_blank" rel="noopener noreferrer" class="repo-item repo-link">
-    <span class="repo-name">{name}</span>
+    <div class="repo-heading">
+      <span class="repo-name">{name}</span>{logo && (
+        <Image
+          src={logo}
+          alt={logoAlt}
+          title={logoAlt || undefined}
+          width={28}
+          height={28}
+          class="repo-logo"
+        />
+      )}
+    </div>
     <p class="repo-description">{description}</p>
   </a>
 ) : (
   <div class="repo-item">
-    <span class="repo-name">{name}</span>
+    <div class="repo-heading">
+      <span class="repo-name">{name}</span>{logo && (
+        <Image
+          src={logo}
+          alt={logoAlt}
+          title={logoAlt || undefined}
+          width={28}
+          height={28}
+          class="repo-logo"
+        />
+      )}
+    </div>
     <p class="repo-description">{description}</p>
   </div>
 )}
@@ -43,13 +70,29 @@ const { name, description, href } = Astro.props;
     color: var(--link-hover);
   }
 
-  .repo-name {
-    display: block;
+  .repo-heading {
     color: var(--text-primary);
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;
+  }
+
+  .repo-name {
+    display: inline;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
     transition: color 0.2s ease;
+  }
+
+  .repo-logo {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-left: 0.45em;
+    vertical-align: -0.1em;
+    object-fit: contain;
   }
 
   .repo-description {

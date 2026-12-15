@@ -36,7 +36,7 @@ test('fetches live GitHub contributions above the photo, aligns flush, and shows
   const widget = page.locator('[data-github-contributions]');
   await expect(widget).toHaveAttribute('data-state', 'live');
   expect(fetchCount).toBe(1);
-  await expect(widget.locator('[data-gh-total]')).toHaveText('2,048 contributions in the last year');
+  await expect(widget.locator('[data-gh-total], .gh-legend, .gh-months, .gh-weekdays')).toHaveCount(0);
   await expect(widget.locator('[data-gh-error]')).toBeHidden();
 
   const lastCell = widget.locator('.gh-cell[data-date="2026-12-15"]');

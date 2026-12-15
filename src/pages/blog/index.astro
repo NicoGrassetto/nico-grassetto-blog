@@ -7,6 +7,7 @@ import BlogPostCard from '../../components/BlogPostCard.astro';
 import HatchDivider from '../../components/HatchDivider.astro';
 import GitHubContributions from '../../components/GitHubContributions.astro';
 import profileImage from '../../assets/images/profile-photo.png';
+import microsoftLogo from '../../assets/images/logos/microsoft.png';
 import { getPublishedPosts } from '../../utils/getPublishedPosts';
 
 const sortedPosts = await getPublishedPosts();
@@ -23,8 +24,8 @@ const projects = [
 const repos = [
 	// { name: "Discopilot", description: "Your Copilot for Discord: record voice with consent, transcribe and translate in real time, and recap meetings.", href: "https://github.com/NicoGrassetto/Discopilot" },
 	// { name: "Project Helix", description: "Agentic research template: Azure ML compute + MCP workflows for Research IT and researchers.", href: "https://github.com/NicoGrassetto/Project-Helix" },
-	{ name: "Content-Based Filtering Recommendation Solution Accelerator", description: "Content-based filtering recommendation solution accelerator.", href: "https://github.com/NicoGrassetto/content-based-filtering-recommendation-solution-accelerator" },
-	{ name: "Claim Extraction & Verification Solution Accelerator", description: "Information Consistency Engine (ICE) for flagging contradicting claims in unstructured data.", href: "https://github.com/NicoGrassetto/claim-extraction-and-verification-solution-accelerator" },
+	{ name: "Content-Based Filtering Recommendation Solution Accelerator", description: "Content-based filtering recommendation solution accelerator.", href: "https://github.com/NicoGrassetto/content-based-filtering-recommendation-solution-accelerator", logo: microsoftLogo, logoAlt: "Microsoft" },
+	{ name: "Claim Extraction & Verification Solution Accelerator", description: "Information Consistency Engine (ICE) for flagging contradicting claims in unstructured data.", href: "https://github.com/NicoGrassetto/claim-extraction-and-verification-solution-accelerator", logo: microsoftLogo, logoAlt: "Microsoft" },
 ];
 
 const links = [
@@ -41,18 +42,18 @@ const bioTimeline = [
 	{ year: "2024", detail: "Started working at Microsoft." },
 ];
 
-// const books = [
-// 	{ title: "Distributed Systems", author: "Maarten van Steen" },
-// 	{ title: "Supercommunicators", author: "Charles Duhigg" },
-// 	{ title: "The Personal MBA", author: "Josh Kaufman" },
-// 	{ title: "Thinking in Systems", author: "Donella H. Meadows" },
-// 	{ title: "Concurrency in Go", author: "Katherine Cox-Buday" },
-// 	{ title: "The Go Programming Language", author: "Alan Donovan & Brian Kernighan" },
-// 	{ title: "100 Go Mistakes and How to Avoid Them", author: "Teiva Harsanyi" },
-// 	{ title: "Mining of Massive Datasets", author: "Leskovec, Rajaraman & Ullman" },
-// 	{ title: "Machine Learning Engineering", author: "Andriy Burkov" },
-// 	{ title: "Designing Data-Intensive Applications", author: "Martin Kleppmann" },
-// ];
+const books = [
+	{ title: "Distributed Systems", author: "Maarten van Steen" },
+	{ title: "Supercommunicators", author: "Charles Duhigg" },
+	{ title: "The Personal MBA", author: "Josh Kaufman" },
+	{ title: "Thinking in Systems", author: "Donella H. Meadows" },
+	{ title: "Concurrency in Go", author: "Katherine Cox-Buday" },
+	{ title: "The Go Programming Language", author: "Alan Donovan & Brian Kernighan" },
+	{ title: "100 Go Mistakes and How to Avoid Them", author: "Teiva Harsanyi" },
+	{ title: "Mining of Massive Datasets", author: "Leskovec, Rajaraman & Ullman" },
+	{ title: "Machine Learning Engineering", author: "Andriy Burkov" },
+	{ title: "Designing Data-Intensive Applications", author: "Martin Kleppmann" },
+];
 ---
 
 <Layout title="Nico Grassetto" description="Engineering experiences with technologies." fullWidth={true}>
@@ -146,6 +147,8 @@ const bioTimeline = [
 						name={repo.name}
 						description={repo.description}
 						href={repo.href}
+						logo={repo.logo}
+						logoAlt={repo.logoAlt}
 					/>
 				))}
 			</div>
@@ -170,7 +173,6 @@ const bioTimeline = [
 			<HatchDivider duration={24} offset={-19} />
 			<div class="column-section">
 				<h2 class="section-header">READING LIST</h2>
-				{/*
 				<ul class="reading-list">
 					{books.map((book) => (
 						<li class="book-item">
@@ -179,7 +181,6 @@ const bioTimeline = [
 						</li>
 					))}
 				</ul>
-				*/}
 			</div>
 		</div>
 	</div>

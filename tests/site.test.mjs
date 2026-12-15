@@ -100,7 +100,9 @@ test('the blog preserves the original three-column design and sections', () => {
   assert.match(blog, /<dt class="bio-year"[^>]*>2022<\/dt>\s*<dd class="bio-detail"[^>]*>Worked as a Data Scientist at Artefact\.<\/dd>/);
   assert.match(blog, /<dt class="bio-year"[^>]*>2023<\/dt>\s*<dd class="bio-detail"[^>]*>Completed a Bachelor(?:'|&#39;)s degree in Data Science and Artificial Intelligence\.<\/dd>/);
   assert.match(blog, /<dt class="bio-year"[^>]*>2024<\/dt>\s*<dd class="bio-detail"[^>]*>Started working at Microsoft\.<\/dd>/);
-  assert.doesNotMatch(blog, /Discopilot|Project Helix|Event Driven Document Processing|class="(?:reading-list|book-item)"/);
+  assert.match(blog, /class="reading-list"/);
+  assert.equal([...blog.matchAll(/class="book-item"/g)].length, 10);
+  assert.doesNotMatch(blog, /Discopilot|Project Helix|Event Driven Document Processing/);
 });
 
 test('the blog lists Venture under projects and both accelerators under open source', () => {
@@ -120,6 +122,12 @@ test('the blog lists Venture under projects and both accelerators under open sou
     'https://github.com/NicoGrassetto/content-based-filtering-recommendation-solution-accelerator',
     'https://github.com/NicoGrassetto/claim-extraction-and-verification-solution-accelerator',
   ]);
+  const logos = [...section[1].matchAll(/<img\b[^>]*class="repo-logo"[^>]*>/g)];
+  assert.equal(logos.length, 2);
+  for (const [logo] of logos) {
+    assert.match(logo, /src="[^"]*microsoft/);
+    assert.match(logo, /alt="Microsoft"/);
+  }
 });
 
 test('the blog displays the GitHub contributions graph above the profile photo', () => {

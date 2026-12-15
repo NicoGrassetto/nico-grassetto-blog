@@ -11,17 +11,6 @@ export interface ContributionData {
 	contributions: ContributionDay[];
 }
 
-export interface MonthLabel {
-	col: number;
-	label: string;
-	alignEnd: boolean;
-}
-
-export interface ContributionCalendar {
-	weeks: (ContributionDay | null)[][];
-	monthLabels: MonthLabel[];
-}
-
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function getLiveContributionsEndpoint(username: string): string {
@@ -96,7 +85,7 @@ export async function fetchGitHubContributions(username: string): Promise<Contri
 	}
 }
 
-export function buildContributionCalendar(contributions: ContributionDay[]): ContributionCalendar {
+export function buildContributionWeeks(contributions: ContributionDay[]): (ContributionDay | null)[][] {
 	const weeks: (ContributionDay | null)[][] = [];
 	let currentWeek: (ContributionDay | null)[] = Array(7).fill(null);
 
@@ -113,29 +102,7 @@ export function buildContributionCalendar(contributions: ContributionDay[]): Con
 		weeks.push(currentWeek);
 	}
 
-	const rawLabels: { col: number; label: string }[] = [];
-	let previousMonth = -1;
-	for (let col = 0; col < weeks.length; col++) {
-		const firstDay = weeks[col].find((slot): slot is ContributionDay => slot !== null);
-		if (!firstDay) continue;
-		const month = Number(firstDay.date.slice(5, 7)) - 1;
-		if (month !== previousMonth) {
-			rawLabels.push({ col, label: MONTH_NAMES[month] });
-			previousMonth = month;
-		}
-	}
-
-	if (rawLabels.length >= 2 && rawLabels[1].col - rawLabels[0].col < 3) {
-		rawLabels.shift();
-	}
-
-	const monthLabels: MonthLabel[] = rawLabels.map((item) => ({
-		col: item.col,
-		label: item.label,
-		alignEnd: weeks.length - item.col < 3,
-	}));
-
-	return { weeks, monthLabels };
+	return weeks;
 }
 
 export function formatContributionTooltip(day: ContributionDay): string {
