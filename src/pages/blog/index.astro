@@ -5,6 +5,7 @@ import ProjectItem from '../../components/ProjectItem.astro';
 import RepoItem from '../../components/RepoItem.astro';
 import BlogPostCard from '../../components/BlogPostCard.astro';
 import HatchDivider from '../../components/HatchDivider.astro';
+import GitHubContributions from '../../components/GitHubContributions.astro';
 import profileImage from '../../assets/images/profile-photo.png';
 import { getPublishedPosts } from '../../utils/getPublishedPosts';
 
@@ -58,6 +59,7 @@ const bioTimeline = [
 	<div class="three-column-grid">
 		<!-- Column 1: Bio + Links -->
 		<div class="column">
+			<GitHubContributions username="NicoGrassetto" />
 			<a
 				href="https://www.youtube.com/watch?v=DksSPZTZES0"
 				target="_blank"

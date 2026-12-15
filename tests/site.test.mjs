@@ -122,6 +122,16 @@ test('the blog lists Venture under projects and both accelerators under open sou
   ]);
 });
 
+test('the blog displays the GitHub contributions graph above the profile photo', () => {
+  const graphIndex = blog.indexOf('data-github-contributions');
+  const photoIndex = blog.indexOf('class="profile-image-link"');
+  assert.ok(graphIndex !== -1, 'Missing GitHub contributions widget');
+  assert.ok(photoIndex !== -1, 'Missing profile photo link');
+  assert.ok(graphIndex < photoIndex, 'GitHub contributions widget must appear above the profile photo');
+  assert.match(blog, /data-username="NicoGrassetto"/);
+  assert.match(blog, /data-endpoint="https:\/\/github-contributions-api\.jogruber\.de\/v4\/NicoGrassetto\?y=last"/);
+});
+
 test('the blog displays the profile photo in the top-left column linking to YouTube', () => {
   const link = blog.match(/<a\b[^>]*class="profile-image-link"[^>]*>([\s\S]*?)<\/a>/);
   assert.ok(link);

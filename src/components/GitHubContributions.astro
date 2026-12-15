@@ -1,0 +1,610 @@
+---
+import {
+	buildContributionCalendar,
+	fetchGitHubContributions,
+	formatContributionTooltip,
+	getLiveContributionsEndpoint,
+} from '../utils/githubContributions';
+
+export interface Props {
+	username: string;
+}
+
+const { username } = Astro.props;
+const endpoint = getLiveContributionsEndpoint(username);
+const profileUrl = `https://github.com/${encodeURIComponent(username)}`;
+const initialData = await fetchGitHubContributions(username);
+const calendar = initialData ? buildContributionCalendar(initialData.contributions) : null;
+const weekCount = calendar ? calendar.weeks.length : 53;
+const flatSlots = calendar
+	? calendar.weeks.flat()
+	: Array.from({ length: 53 * 7 }, () => null);
+let lastDataIndex = -1;
+for (let i = flatSlots.length - 1; i >= 0; i--) {
+	if (flatSlots[i] !== null) {
+		lastDataIndex = i;
+		break;
+	}
+}
+const initialTotalText = initialData
+	? `${initialData.total.toLocaleString('en-US')} contributions in the last year`
+	: 'Loading GitHub contributions…';
+---
+
+<section
+	class="gh-contributions"
+	aria-label={`GitHub contributions for ${username}`}
+	data-github-contributions
+	data-username={username}
+	data-endpoint={endpoint}
+	data-has-snapshot={initialData ? 'true' : 'false'}
+	data-state={initialData ? 'snapshot' : 'loading'}
+>
+	<div class="gh-graph-frame" style={`--weeks: ${weekCount};`}>
+		<div class="gh-tooltip" role="tooltip" data-gh-tooltip hidden></div>
+		<div class="gh-months" aria-hidden="true" data-gh-months>
+			{calendar?.monthLabels.map((month) => (
+				<span
+					class:list={['gh-month', month.alignEnd && 'gh-month--end']}
+					style={month.alignEnd ? undefined : `--col: ${month.col};`}
+				>
+					{month.label}
+				</span>
+			))}
+		</div>
+		<div class="gh-weekdays" aria-hidden="true">
+			<span class="gh-weekday" style="grid-row: 2;">Mon</span>
+			<span class="gh-weekday" style="grid-row: 4;">Wed</span>
+			<span class="gh-weekday" style="grid-row: 6;">Fri</span>
+		</div>
+		<div
+			class="gh-cells"
+			role="grid"
+			aria-label="Daily GitHub contributions over the past year"
+			data-gh-cells
+		>
+			{flatSlots.map((day, idx) =>
+				day ? (
+					<span
+						class="gh-cell"
+						role="gridcell"
+						tabindex={idx === lastDataIndex ? 0 : -1}
+						data-level={day.level}
+						data-date={day.date}
+						data-count={day.count}
+						aria-label={formatContributionTooltip(day)}
+					/>
+				) : (
+					<span class="gh-cell gh-cell--empty" aria-hidden="true" />
+				)
+			)}
+		</div>
+	</div>
+
+	<div class="gh-footer">
+		<a
+			class="gh-summary"
+			href={profileUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			<span class="gh-live-dot" aria-hidden="true"></span>
+			<span data-gh-total>{initialTotalText}</span>
+		</a>
+		<div class="gh-legend" aria-hidden="true">
+			<span>Less</span>
+			<span class="gh-legend-cell" data-level="0"></span>
+			<span class="gh-legend-cell" data-level="1"></span>
+			<span class="gh-legend-cell" data-level="2"></span>
+			<span class="gh-legend-cell" data-level="3"></span>
+			<span class="gh-legend-cell" data-level="4"></span>
+			<span>More</span>
+		</div>
+	</div>
+
+	<div class="gh-error" role="status" data-gh-error hidden>
+		<span>Couldn't load live GitHub contributions.</span>
+		<button type="button" class="gh-retry" data-gh-retry>Retry</button>
+	</div>
+</section>
+
+<script>
+	const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+	const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+	const MIN_VISIBILITY_REFRESH_MS = 60 * 1000;
+
+	interface ContributionDay {
+		date: string;
+		count: number;
+		level: number;
+	}
+
+	function formatTooltip(day: ContributionDay): string {
+		const [year, month, date] = day.date.split('-').map(Number);
+		const formattedDate = `${MONTH_NAMES[month - 1]} ${date}, ${year}`;
+		if (day.count === 0) return `No contributions on ${formattedDate}`;
+		return `${day.count.toLocaleString('en-US')} ${day.count === 1 ? 'contribution' : 'contributions'} on ${formattedDate}`;
+	}
+
+	function buildCalendar(contributions: ContributionDay[]) {
+		const weeks: (ContributionDay | null)[][] = [];
+		let currentWeek: (ContributionDay | null)[] = Array(7).fill(null);
+
+		for (const day of contributions) {
+			const [year, month, date] = day.date.split('-').map(Number);
+			const dow = new Date(Date.UTC(year, month - 1, date)).getUTCDay();
+			if (dow === 0 && currentWeek.some((slot) => slot !== null)) {
+				weeks.push(currentWeek);
+				currentWeek = Array(7).fill(null);
+			}
+			currentWeek[dow] = day;
+		}
+		if (currentWeek.some((slot) => slot !== null)) {
+			weeks.push(currentWeek);
+		}
+
+		const rawLabels: { col: number; label: string }[] = [];
+		let prevMonth = -1;
+		for (let col = 0; col < weeks.length; col++) {
+			const first = weeks[col].find((slot): slot is ContributionDay => slot !== null);
+			if (!first) continue;
+			const month = Number(first.date.slice(5, 7)) - 1;
+			if (month !== prevMonth) {
+				rawLabels.push({ col, label: MONTH_NAMES[month] });
+				prevMonth = month;
+			}
+		}
+
+		if (rawLabels.length >= 2 && rawLabels[1].col - rawLabels[0].col < 3) {
+			rawLabels.shift();
+		}
+
+		const monthLabels = rawLabels.map((item) => ({
+			col: item.col,
+			label: item.label,
+			alignEnd: weeks.length - item.col < 3,
+		}));
+
+		return { weeks, monthLabels };
+	}
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-github-contributions]')) {
+		const endpoint = root.dataset.endpoint!;
+		const frame = root.querySelector<HTMLElement>('.gh-graph-frame')!;
+		const monthsEl = root.querySelector<HTMLElement>('[data-gh-months]')!;
+		const cellsEl = root.querySelector<HTMLElement>('[data-gh-cells]')!;
+		const totalEl = root.querySelector<HTMLElement>('[data-gh-total]')!;
+		const tooltipEl = root.querySelector<HTMLElement>('[data-gh-tooltip]')!;
+		const errorEl = root.querySelector<HTMLElement>('[data-gh-error]')!;
+		const retryBtn = root.querySelector<HTMLButtonElement>('[data-gh-retry]')!;
+
+		let lastFetchedAt = 0;
+
+		function showTooltip(cell: HTMLElement) {
+			const label = cell.getAttribute('aria-label');
+			if (!label) return;
+			tooltipEl.textContent = label;
+			tooltipEl.hidden = false;
+
+			const frameRect = frame.getBoundingClientRect();
+			const cellRect = cell.getBoundingClientRect();
+			const tipWidth = tooltipEl.offsetWidth;
+			const rawLeft = cellRect.left - frameRect.left + cellRect.width / 2 - tipWidth / 2;
+			const clampedLeft = Math.max(0, Math.min(rawLeft, frameRect.width - tipWidth));
+			const top = cellRect.top - frameRect.top - tooltipEl.offsetHeight - 6;
+
+			tooltipEl.style.left = `${clampedLeft}px`;
+			tooltipEl.style.top = `${top}px`;
+		}
+
+		function hideTooltip() {
+			tooltipEl.hidden = true;
+		}
+
+		cellsEl.addEventListener('pointerover', (event) => {
+			const cell = (event.target as HTMLElement).closest<HTMLElement>('.gh-cell[data-date]');
+			if (cell) showTooltip(cell);
+		});
+
+		cellsEl.addEventListener('pointerleave', hideTooltip);
+
+		cellsEl.addEventListener('focusin', (event) => {
+			const cell = (event.target as HTMLElement).closest<HTMLElement>('.gh-cell[data-date]');
+			if (cell) showTooltip(cell);
+		});
+
+		cellsEl.addEventListener('focusout', hideTooltip);
+
+		cellsEl.addEventListener('keydown', (event) => {
+			const current = (event.target as HTMLElement).closest<HTMLElement>('.gh-cell[data-date]');
+			if (!current) return;
+			const slots = [...cellsEl.children] as HTMLElement[];
+			const idx = slots.indexOf(current);
+			const offsets: Record<string, number> = {
+				ArrowUp: -1,
+				ArrowDown: 1,
+				ArrowLeft: -7,
+				ArrowRight: 7,
+			};
+			const delta = offsets[event.key];
+			if (delta === undefined) return;
+			event.preventDefault();
+			const next = slots[idx + delta];
+			if (next && next.hasAttribute('data-date')) {
+				current.tabIndex = -1;
+				next.tabIndex = 0;
+				next.focus();
+			}
+		});
+
+		function render(total: number, contributions: ContributionDay[]) {
+			const { weeks, monthLabels } = buildCalendar(contributions);
+			frame.style.setProperty('--weeks', String(weeks.length));
+
+			const monthFragment = document.createDocumentFragment();
+			for (const month of monthLabels) {
+				const span = document.createElement('span');
+				span.className = month.alignEnd ? 'gh-month gh-month--end' : 'gh-month';
+				if (!month.alignEnd) {
+					span.style.setProperty('--col', String(month.col));
+				}
+				span.textContent = month.label;
+				monthFragment.appendChild(span);
+			}
+			monthsEl.replaceChildren(monthFragment);
+
+			const flatSlots = weeks.flat();
+			let lastDataIndex = -1;
+			for (let i = flatSlots.length - 1; i >= 0; i--) {
+				if (flatSlots[i] !== null) {
+					lastDataIndex = i;
+					break;
+				}
+			}
+
+			const cellFragment = document.createDocumentFragment();
+			for (let i = 0; i < flatSlots.length; i++) {
+				const day = flatSlots[i];
+				const span = document.createElement('span');
+				if (day) {
+					span.className = 'gh-cell';
+					span.setAttribute('role', 'gridcell');
+					span.tabIndex = i === lastDataIndex ? 0 : -1;
+					span.dataset.level = String(day.level);
+					span.dataset.date = day.date;
+					span.dataset.count = String(day.count);
+					span.setAttribute('aria-label', formatTooltip(day));
+				} else {
+					span.className = 'gh-cell gh-cell--empty';
+					span.setAttribute('aria-hidden', 'true');
+				}
+				cellFragment.appendChild(span);
+			}
+			cellsEl.replaceChildren(cellFragment);
+
+			totalEl.textContent = `${total.toLocaleString('en-US')} contributions in the last year`;
+			root.dataset.state = 'live';
+			root.dataset.hasSnapshot = 'true';
+			errorEl.hidden = true;
+		}
+
+		async function refresh() {
+			try {
+				const response = await fetch(endpoint, { cache: 'no-store' });
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				const payload = await response.json();
+				render(payload.total.lastYear, payload.contributions);
+				lastFetchedAt = Date.now();
+			} catch {
+				if (root.dataset.hasSnapshot !== 'true') {
+					root.dataset.state = 'error';
+					totalEl.textContent = 'GitHub profile';
+					errorEl.hidden = false;
+				}
+			}
+		}
+
+		retryBtn.addEventListener('click', () => {
+			errorEl.hidden = true;
+			totalEl.textContent = 'Loading GitHub contributions…';
+			refresh();
+		});
+
+		refresh();
+
+		setInterval(() => {
+			if (!document.hidden) refresh();
+		}, REFRESH_INTERVAL_MS);
+
+		document.addEventListener('visibilitychange', () => {
+			if (!document.hidden && Date.now() - lastFetchedAt > MIN_VISIBILITY_REFRESH_MS) {
+				refresh();
+			}
+		});
+	}
+</script>
+
+<style>
+	.gh-contributions {
+		--gh-level-0: #161b22;
+		--gh-level-1: #0e4429;
+		--gh-level-2: #006d32;
+		--gh-level-3: #26a641;
+		--gh-level-4: #39d353;
+		--gh-cell-outline: rgba(255, 255, 255, 0.05);
+		--gh-tooltip-bg: #17181b;
+		--gh-tooltip-border: #363532;
+		--gh-tooltip-text: #ecebe8;
+
+		width: calc(100% - 6rem);
+		margin: 0 3rem 1.25rem;
+		font-family: 'Commit Mono', monospace;
+	}
+
+	:global([data-theme="light"]) .gh-contributions {
+		--gh-level-0: #e6e4dc;
+		--gh-level-1: #9be9a8;
+		--gh-level-2: #40c463;
+		--gh-level-3: #30a14e;
+		--gh-level-4: #216e39;
+		--gh-cell-outline: rgba(28, 27, 25, 0.06);
+		--gh-tooltip-bg: #1c1b19;
+		--gh-tooltip-border: #3b3935;
+		--gh-tooltip-text: #f7f6f2;
+	}
+
+	.gh-graph-frame {
+		position: relative;
+		display: grid;
+		grid-template-columns: 24px minmax(0, 1fr);
+		column-gap: 6px;
+		row-gap: 4px;
+		align-items: stretch;
+	}
+
+	.gh-tooltip {
+		position: absolute;
+		z-index: 20;
+		pointer-events: none;
+		white-space: nowrap;
+		padding: 0.25rem 0.45rem;
+		border-radius: 3px;
+		background-color: var(--gh-tooltip-bg);
+		border: 1px solid var(--gh-tooltip-border);
+		color: var(--gh-tooltip-text);
+		font-size: 0.6875rem;
+		line-height: 1.2;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+	}
+
+	.gh-months {
+		grid-column: 2;
+		grid-row: 1;
+		position: relative;
+		height: 13px;
+	}
+
+	.gh-months :global(.gh-month) {
+		position: absolute;
+		top: 0;
+		left: calc(var(--col) / var(--weeks, 53) * 100%);
+		font-size: 0.625rem;
+		line-height: 1.2;
+		color: var(--text-muted);
+		user-select: none;
+	}
+
+	.gh-months :global(.gh-month--end) {
+		left: auto;
+		right: 0;
+	}
+
+	.gh-weekdays {
+		grid-column: 1;
+		grid-row: 2;
+		display: grid;
+		grid-template-rows: repeat(7, minmax(0, 1fr));
+		row-gap: 2px;
+		align-items: center;
+	}
+
+	.gh-weekday {
+		font-size: 0.625rem;
+		line-height: 0;
+		height: 0;
+		overflow: visible;
+		display: flex;
+		align-items: center;
+		color: var(--text-muted);
+		user-select: none;
+	}
+
+	.gh-cells {
+		grid-column: 2;
+		grid-row: 2;
+		display: grid;
+		grid-template-columns: repeat(var(--weeks, 53), minmax(0, 1fr));
+		grid-template-rows: repeat(7, auto);
+		grid-auto-flow: column;
+		gap: 2px;
+	}
+
+	.gh-cells :global(.gh-cell) {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1 / 1;
+		border-radius: 1.5px;
+		background-color: var(--gh-level-0);
+		outline: 1px solid var(--gh-cell-outline);
+		outline-offset: -1px;
+		transition: background-color 0.25s ease;
+	}
+
+	.gh-cells :global(.gh-cell--empty) {
+		background-color: transparent;
+		outline: none;
+		pointer-events: none;
+	}
+
+	.gh-cells :global(.gh-cell[data-level="1"]),
+	.gh-legend-cell[data-level="1"] {
+		background-color: var(--gh-level-1);
+	}
+
+	.gh-cells :global(.gh-cell[data-level="2"]),
+	.gh-legend-cell[data-level="2"] {
+		background-color: var(--gh-level-2);
+	}
+
+	.gh-cells :global(.gh-cell[data-level="3"]),
+	.gh-legend-cell[data-level="3"] {
+		background-color: var(--gh-level-3);
+	}
+
+	.gh-cells :global(.gh-cell[data-level="4"]),
+	.gh-legend-cell[data-level="4"] {
+		background-color: var(--gh-level-4);
+	}
+
+	.gh-cells :global(.gh-cell[data-date]:hover),
+	.gh-cells :global(.gh-cell[data-date]:focus-visible) {
+		outline: 1px solid var(--text-primary);
+		outline-offset: 0;
+	}
+
+	.gh-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.35rem 0.75rem;
+		margin-top: 0.5rem;
+		font-size: 0.6875rem;
+		line-height: 1.3;
+		color: var(--text-muted);
+	}
+
+	.gh-summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--text-muted);
+		text-decoration: none;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.gh-summary:hover,
+	.gh-summary:focus-visible {
+		color: var(--link-hover);
+	}
+
+	.gh-summary:focus-visible {
+		outline: 2px solid var(--link-hover);
+		outline-offset: 2px;
+	}
+
+	.gh-live-dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 9999px;
+		background-color: var(--gh-level-3);
+		flex-shrink: 0;
+		opacity: 0.75;
+	}
+
+	.gh-contributions[data-state="live"] .gh-live-dot {
+		opacity: 1;
+	}
+
+	.gh-legend {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		user-select: none;
+	}
+
+	.gh-legend span:first-child {
+		margin-right: 3px;
+	}
+
+	.gh-legend span:last-child {
+		margin-left: 3px;
+	}
+
+	.gh-legend-cell {
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		border-radius: 1.5px;
+		background-color: var(--gh-level-0);
+		outline: 1px solid var(--gh-cell-outline);
+		outline-offset: -1px;
+	}
+
+	.gh-error {
+		margin-top: 0.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		font-size: 0.75rem;
+		color: var(--text-muted);
+	}
+
+	.gh-error[hidden],
+	.gh-tooltip[hidden] {
+		display: none;
+	}
+
+	.gh-retry {
+		background: transparent;
+		border: 1px solid var(--border-secondary);
+		color: var(--text-primary);
+		font-family: inherit;
+		font-size: 0.6875rem;
+		padding: 0.15rem 0.45rem;
+		border-radius: 3px;
+		cursor: pointer;
+	}
+
+	.gh-retry:hover,
+	.gh-retry:focus-visible {
+		border-color: var(--link-hover);
+		color: var(--link-hover);
+	}
+
+	@media (max-width: 768px) {
+		.gh-contributions {
+			width: calc(100% - 3rem);
+			margin: 1.5rem 1.5rem 1.25rem;
+		}
+
+		.gh-graph-frame {
+			grid-template-columns: 20px minmax(0, 1fr);
+			column-gap: 4px;
+		}
+
+		.gh-months :global(.gh-month),
+		.gh-weekday {
+			font-size: 0.5625rem;
+		}
+
+		.gh-weekdays {
+			row-gap: 1.5px;
+		}
+
+		.gh-cells {
+			gap: 1.5px;
+		}
+
+		.gh-footer {
+			font-size: 0.625rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.gh-cells :global(.gh-cell) {
+			transition: none;
+		}
+	}
+</style>
