@@ -389,12 +389,22 @@ const { title = "Nico Grassetto's Blog", description = "Engineering experiences 
 	}
 
 	/* Profile section */
-	.profile-image {
+	.profile-image-link {
+		display: block;
 		width: calc(100% - 6rem);
+		margin: 0 3rem 2rem;
+	}
+
+	.profile-image-link:focus-visible {
+		outline: 2px solid var(--link-hover);
+		outline-offset: 2px;
+	}
+
+	.profile-image {
+		width: 100%;
 		height: auto;
 		aspect-ratio: auto;
 		object-fit: cover;
-		margin: 0 3rem 2rem;
 		display: block;
 		filter: grayscale(20%);
 	}
@@ -505,7 +515,7 @@ const { title = "Nico Grassetto's Blog", description = "Engineering experiences 
 			padding: 0 1.5rem;
 		}
 
-		.column:first-child .profile-image {
+		.column:first-child .profile-image-link {
 			width: calc(100% - 3rem);
 			margin: 0 1.5rem 2rem;
 		}

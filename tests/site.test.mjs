@@ -118,8 +118,13 @@ test('the blog lists Venture under projects and both accelerators under open sou
   ]);
 });
 
-test('the blog displays the profile photo in the top-left column', () => {
-  const image = blog.match(/<img\b[^>]*class="profile-image"[^>]*>/);
+test('the blog displays the profile photo in the top-left column linking to YouTube', () => {
+  const link = blog.match(/<a\b[^>]*class="profile-image-link"[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(link);
+  assert.match(link[0], /href="https:\/\/www\.youtube\.com\/watch\?v=DksSPZTZES0"/);
+  assert.match(link[0], /target="_blank"/);
+  assert.match(link[0], /rel="noopener noreferrer"/);
+  const image = link[1].match(/<img\b[^>]*class="profile-image"[^>]*>/);
   assert.ok(image);
   assert.match(image[0], /src="[^"]*profile-photo/);
   assert.match(image[0], /alt="Nico Grassetto"/);
