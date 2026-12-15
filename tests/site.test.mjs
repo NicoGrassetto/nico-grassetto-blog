@@ -95,7 +95,7 @@ test('the blog preserves the original three-column design and sections', () => {
   assert.match(blog, /class="profile-image"/);
   assert.doesNotMatch(blog, /ascii-loader|loader-bar|loader-complete|loader-link|LATEST POST/);
   const sections = [...blog.matchAll(/<h2 class="section-header"[^>]*>([^<]+)<\/h2>/g)].map(([, title]) => title);
-  assert.deepEqual(sections, ['INTRO', 'LINKS', 'PROJECTS', 'OPEN SOURCE', 'POSTS', 'READING LIST']);
+  assert.deepEqual(sections, ['BIO', 'LINKS', 'PROJECTS', 'OPEN SOURCE', 'POSTS', 'READING LIST']);
   assert.doesNotMatch(blog, /Discopilot|Project Helix|Event Driven Document Processing|class="(?:reading-list|book-item)"/);
 });
 
