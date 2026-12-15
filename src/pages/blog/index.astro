@@ -5,7 +5,7 @@ import ProjectItem from '../../components/ProjectItem.astro';
 import RepoItem from '../../components/RepoItem.astro';
 import BlogPostCard from '../../components/BlogPostCard.astro';
 import HatchDivider from '../../components/HatchDivider.astro';
-import artworkImage from '../../assets/images/eboy-pixorama-wallpaper-venice-v2@1x.png';
+import profileImage from '../../assets/images/profile-photo.png';
 import { getPublishedPosts } from '../../utils/getPublishedPosts';
 
 const sortedPosts = await getPublishedPosts();
@@ -52,9 +52,8 @@ const links = [
 		<!-- Column 1: Intro + Links -->
 		<div class="column">
 			<Image
-				src={artworkImage}
-				alt="Venice Pixorama by eBoy"
-				title="One of my favourite digital artists https://www.eboy.com/"
+				src={profileImage}
+				alt="Nico Grassetto"
 				class="profile-image"
 			/>
 			<div class="column-section">

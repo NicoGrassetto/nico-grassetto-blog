@@ -118,12 +118,12 @@ test('the blog lists Venture under projects and both accelerators under open sou
   ]);
 });
 
-test('the blog displays the eBoy artwork with the artist credit on hover', () => {
+test('the blog displays the profile photo in the top-left column', () => {
   const image = blog.match(/<img\b[^>]*class="profile-image"[^>]*>/);
   assert.ok(image);
-  assert.match(image[0], /src="[^"]*eboy-pixorama-wallpaper-venice-v2/);
-  assert.match(image[0], /alt="Venice Pixorama by eBoy"/);
-  assert.match(image[0], /title="One of my favourite digital artists https:\/\/www\.eboy\.com\/"/);
+  assert.match(image[0], /src="[^"]*profile-photo/);
+  assert.match(image[0], /alt="Nico Grassetto"/);
+  assert.doesNotMatch(image[0], /title=/);
 });
 
 test('the blog index, article routes, and RSS agree on published posts and order', () => {
