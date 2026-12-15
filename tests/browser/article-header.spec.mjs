@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-const article = '/blog/service-to-service-calls-with-grpc/';
-const publicURL = 'https://www.nicograssetto.com/blog/service-to-service-calls-with-grpc';
+const article = '/__tests/article';
+const publicURL = 'https://www.nicograssetto.com/blog/test-article';
 
 test('shows Engineering and the date above the title, then a divider and Share', async ({ page }) => {
   await page.goto(article);

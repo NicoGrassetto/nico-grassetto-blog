@@ -39,6 +39,10 @@ The former landing page is preserved in [src/archive/landing.astro](src/archive/
 
 The blog listing and RSS share [getPublishedPosts](src/utils/getPublishedPosts.ts). They exclude drafts and sort newest first. The existing development-only draft article previews remain unchanged.
 
+Browser tests use a small article and code-panel fixture in `tests/fixtures/`,
+served at `/__tests/article` only by the development server. It is not a blog
+post and is never included in the production build.
+
 ## Commands
 
 All commands are run from the root of the project:

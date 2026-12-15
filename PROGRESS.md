@@ -1,5 +1,21 @@
 # Progress
 
+## 2026-12-15: Remove six draft posts
+
+- Deleted the JWT, OpenID Connect, gRPC, Agentic AI, generative AI evaluation,
+  and Azure post-training drafts. Nine posts remain: two published, seven drafts.
+- The removed gRPC article was also the browser-test sample. Replaced that
+  dependency with a small development-only article fixture and four code
+  workspaces covering file/language switching, copying, keyboard navigation,
+  no-JavaScript rendering, and responsive themes. No removed article prose is
+  retained, and the fixture is excluded from production.
+- Baseline `npm test` initially could not find Astro; restored dependencies with
+  `npm ci --no-audit --no-fund`, then all 13 baseline checks passed.
+- After removal, `npm test` passed all 14 production checks, including source
+  deletion and exclusion of removed routes and fixtures from production.
+  `npm run test:code` passed all 21 browser checks. `git diff --check` passed.
+- Standard startup is unchanged. No deployment was performed; no known blockers.
+
 ## 2026-12-15: Blog title
 
 - Set the `/blog/` browser tab title to `NG thoughts` and updated the README

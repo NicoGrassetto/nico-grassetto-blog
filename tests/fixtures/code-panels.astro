@@ -1,0 +1,99 @@
+---
+import { Code } from 'astro:components';
+import CodeWorkspace from '../../src/components/CodeWorkspace.astro';
+
+const themes = { light: 'github-light', dark: 'github-dark' };
+const languages = [
+  { value: 'go', label: 'Go' },
+  { value: 'java', label: 'Java' },
+  { value: 'node', label: 'JavaScript (Node.js)' },
+  { value: 'python', label: 'Python' },
+];
+const workspaces = [
+  {
+    id: 'hello-code',
+    label: 'Hello example',
+    languages: languages.filter(({ value }) => value !== 'node'),
+    files: [
+      { key: 'server', label: 'hello.go', examples: [
+        { language: 'go', filename: 'hello.go', code: 'fmt.Println("Hello")' },
+        { language: 'java', filename: 'Hello.java', code: 'System.out.println("Hello");' },
+        { language: 'python', filename: 'hello.py', code: 'print("Hello")' },
+      ] },
+    ],
+  },
+  {
+    id: 'shop-files-code',
+    label: 'Order and Inventory source files',
+    languages,
+    files: [
+      { key: 'contract', label: 'inventory.proto', code: 'syntax = "proto3";' },
+      { key: 'server', label: 'Inventory server', examples: [
+        { language: 'go', filename: 'cmd/inventory/main.go', id: 'shop-inventory-go', code: 'package main' },
+        { language: 'java', filename: 'src/main/java/InventoryServer.java', code: 'public class InventoryServer {}' },
+        { language: 'node', filename: 'inventory.js', code: 'const inventory = new Map();' },
+        { language: 'python', filename: 'inventory.py', id: 'shop-inventory-python', code: 'credentials = grpc.ssl_server_credentials(())' },
+      ] },
+      { key: 'client', label: 'Order client', examples: [
+        { language: 'go', filename: 'cmd/order/main.go', code: 'package main' },
+        { language: 'java', filename: 'src/main/java/OrderClient.java', id: 'shop-order-java', code: 'public class OrderClient {}' },
+        { language: 'node', filename: 'order.js', id: 'shop-order-node', code: 'const order = {};' },
+        { language: 'python', filename: 'order.py', code: 'order = {}' },
+      ] },
+    ],
+  },
+  {
+    id: 'shop-run-code',
+    label: 'Setup and run commands',
+    languages,
+    files: [
+      { key: 'server', label: 'Start Inventory', code: 'go run ./cmd/inventory' },
+    ],
+  },
+  {
+    id: 'user-files-code',
+    label: 'User service source files',
+    languages,
+    files: [
+      { key: 'contract', label: 'user.proto', code: 'syntax = "proto3";' },
+      { key: 'server', label: 'User server', examples: [
+        { language: 'go', filename: 'server.go', code: 'package main' },
+        { language: 'java', filename: 'Server.java', code: 'public class Server {}' },
+        { language: 'node', filename: 'server.js', code: 'const server = {};' },
+        { language: 'python', filename: 'server.py', code: 'server = grpc.server()' },
+      ] },
+      { key: 'client', label: 'User client', examples: [
+        { language: 'go', filename: 'client.go', code: 'package main' },
+        { language: 'java', filename: 'Client.java', code: 'public class Client {}' },
+        { language: 'node', filename: 'client.js', code: 'const client = {};' },
+        { language: 'python', filename: 'client.py', code: 'client = grpc.insecure_channel("localhost:50051")' },
+      ] },
+    ],
+  },
+];
+---
+
+<Code code={'echo "standalone snippet"'} lang="bash" themes={themes} />
+{workspaces.map((workspace) => (
+  <CodeWorkspace id={workspace.id} label={workspace.label}>
+    <div data-code-switcher hidden>
+      {workspace.languages.map(({ value, label }) => <button value={value}>{label}</button>)}
+    </div>
+    {workspace.files.map((file) => (
+      <div data-code-file={file.key} data-code-label={file.label}>
+        {'examples' in file ? file.examples.map((example) => (
+          <div id={'id' in example ? example.id : undefined} data-code-example={example.language} data-code-filename={example.filename}>
+            <Code code={example.code} lang="text" themes={themes} />
+          </div>
+        )) : <Code code={file.code} lang="text" themes={themes} />}
+      </div>
+    ))}
+    {workspace.id === 'shop-run-code' && (
+      <div data-code-example="java">
+        <div data-code-file="build" data-code-label="build.gradle">
+          <Code code={"plugins { id 'com.google.protobuf' }"} lang="groovy" themes={themes} />
+        </div>
+      </div>
+    )}
+  </CodeWorkspace>
+))}

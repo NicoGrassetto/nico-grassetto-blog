@@ -11,7 +11,22 @@ export default defineConfig({
   redirects: {
     '/': '/blog/',
   },
-  integrations: [mdx()],
+  integrations: [
+    mdx(),
+    {
+      name: 'browser-test-fixtures',
+      hooks: {
+        'astro:config:setup': ({ command, injectRoute }) => {
+          if (command === 'dev') {
+            injectRoute({
+              pattern: '/__tests/article',
+              entrypoint: './tests/fixtures/article.astro',
+            });
+          }
+        },
+      },
+    },
+  ],
   markdown: {
     shikiConfig: {
       themes: {

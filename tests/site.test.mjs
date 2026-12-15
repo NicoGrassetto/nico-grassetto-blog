@@ -44,6 +44,25 @@ test('the blog index uses NG thoughts as its browser tab title', () => {
   assert.match(blog, /<title>NG thoughts<\/title>/);
 });
 
+test('removed drafts and browser fixtures are not published or retained as posts', () => {
+  const content = fileURLToPath(new URL('../src/content/blog/', import.meta.url));
+  const posts = readdirSync(content);
+  for (const slug of [
+    'understanding-json-web-tokens-jwt',
+    'understanding-openid-connect',
+    'service-to-service-calls-with-grpc',
+    'agentic-ai',
+    'application-modernisation',
+    'post-training-llms-at-scale-on-azure',
+  ]) {
+    assert.ok(!posts.some((file) => file === `${slug}.md` || file === `${slug}.mdx`));
+    assert.ok(!existsSync(path.join(dist, 'blog', slug)));
+    assert.ok(!blog.includes(`/blog/${slug}`));
+    assert.ok(!feed.includes(`/blog/${slug}`));
+  }
+  assert.ok(!existsSync(path.join(dist, '__tests')));
+});
+
 test('existing article URLs and RSS identifiers remain unchanged', () => {
   for (const url of legacyArticleURLs) {
     assert.ok(rssItems.some((item) => item.link === url && item.guid === url), `Missing legacy RSS item: ${url}`);

@@ -11,7 +11,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4337',
-    url: `${baseURL}/blog/service-to-service-calls-with-grpc/`,
+    url: `${baseURL}/__tests/article`,
     timeout: 60_000,
   },
 });

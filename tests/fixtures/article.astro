@@ -1,0 +1,21 @@
+---
+import { getEntry } from 'astro:content';
+import Article from '../../src/pages/blog/[slug].astro';
+import Content from './code-panels.astro';
+
+const entry = await getEntry('blog', 'ptu-deep-dive');
+if (!entry) throw new Error('Missing published article for browser test fixture');
+const rendered = await entry.render();
+---
+
+<Article entry={{
+  ...entry,
+  slug: 'test-article',
+  data: {
+    ...entry.data,
+    title: 'Article component fixture',
+    date: '2026-11-10',
+    tags: ['Engineering'],
+  },
+  render: async () => ({ ...rendered, Content }),
+}} />

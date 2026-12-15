@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const article = '/blog/service-to-service-calls-with-grpc/';
+const article = '/__tests/article';
 const selectedPanel = (workspace) => workspace.getByRole('tabpanel');
 
 test.beforeEach(async ({ page }) => {
@@ -26,7 +26,7 @@ test('switches files and languages independently while retaining the logical fil
 test('every file in every workspace copies only its selected language', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const workspaces = page.locator('[data-code-workspace]');
-  await expect(workspaces).toHaveCount(8);
+  await expect(workspaces).toHaveCount(4);
   for (const workspace of await workspaces.all()) {
     for (const language of await workspace.locator('[data-code-languages] button').all()) {
       await language.click();
