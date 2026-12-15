@@ -40,6 +40,10 @@ test('the homepage immediately redirects to the blog without publishing the arch
   assert.ok(!existsSync(path.join(dist, 'landing')), 'Landing page must not have a public route');
 });
 
+test('the blog index uses NG thoughts as its browser tab title', () => {
+  assert.match(blog, /<title>NG thoughts<\/title>/);
+});
+
 test('existing article URLs and RSS identifiers remain unchanged', () => {
   for (const url of legacyArticleURLs) {
     assert.ok(rssItems.some((item) => item.link === url && item.guid === url), `Missing legacy RSS item: ${url}`);

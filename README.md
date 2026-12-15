@@ -1,4 +1,4 @@
-# Nico Grassetto - Personal Website & Blog
+# NG thoughts
 
 My personal website and blog, built with Astro. The homepage redirects directly to the blog, where I write about whatever catches my interest. Feel free to use the code as a template, removing my personal content first.
 

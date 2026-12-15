@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-15: Blog title
+
+- Set the `/blog/` browser tab title to `NG thoughts` and updated the README
+  heading. Article titles, routes, and RSS are unchanged.
+- Baseline `npm test` passed all 12 checks. After the change, all 13 checks
+  passed, including an assertion on the generated page's exact title.
+- Standard startup is unchanged. The title change has not been deployed.
+
 ## 2026-12-15: Blog homepage routing
 
 - Startup: working directory and recent commits reviewed; worktree was clean.
