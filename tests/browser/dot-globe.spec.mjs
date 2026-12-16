@@ -49,6 +49,8 @@ test('renders full-column-width dotted globe in column 2, supports drag rotation
 	await page.mouse.down();
 	await page.mouse.move(cx + 120, cy - 40, { steps: 8 });
 	await expect(globe).toHaveAttribute('data-dragging', 'true');
+	const dragOutlineStyle = await page.locator('[data-globe-stage]').evaluate((el) => getComputedStyle(el).outlineStyle);
+	expect(dragOutlineStyle).toBe('none');
 	await page.mouse.up();
 	await expect(globe).toHaveAttribute('data-dragging', 'false');
 

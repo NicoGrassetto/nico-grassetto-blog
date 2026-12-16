@@ -544,7 +544,6 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		if (event.button !== 0) return;
 		if (!isInsideSphere(event.clientX, event.clientY)) return;
 		event.preventDefault();
-		stage.focus({ preventScroll: true });
 		stage.setPointerCapture(event.pointerId);
 		activePointerId = event.pointerId;
 		isDragging = true;
