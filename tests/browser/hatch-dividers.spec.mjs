@@ -25,7 +25,7 @@ test('renders gliding isometric hatch dividers across desktop and mobile without
   });
 
   const visibleDesktop = desktopState.filter((d) => d.visible);
-  expect(visibleDesktop).toHaveLength(3);
+  expect(visibleDesktop).toHaveLength(4);
   for (const item of visibleDesktop) {
     expect(item.width).toBe(item.columnInnerWidth);
     expect(item.anim).toBe('hatch-glide');
@@ -45,7 +45,7 @@ test('renders gliding isometric hatch dividers across desktop and mobile without
   });
 
   expect(mobileState.overflow).toBe(false);
-  expect(mobileState.visibleCount).toBe(5);
+  expect(mobileState.visibleCount).toBe(6);
   expect(mobileState.pausedCount).toBeGreaterThan(0);
 });
 
