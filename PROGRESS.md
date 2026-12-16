@@ -1,5 +1,30 @@
 # Progress
 
+## 2026-12-16: Interactive Three.js dotted globe on /blog/
+
+- Added a full-column-width (`32rem`) interactive Three.js stipple globe component
+  (`src/components/DotGlobe.astro`, `src/utils/dotGlobeScene.ts`, `src/utils/globeMath.ts`)
+  at the bottom of Column 2 below `OPEN SOURCE` on `/blog/`.
+- Generated a compact 4.5 KB Natural Earth 1:50m Fibonacci sphere land and coastline
+  classification dataset (`src/data/earthDots.ts`) via `scripts/generate-earth-dots.mjs`
+  (18,000 samples → 3,686 inland + 1,436 coastline dots, verified through the South Pole)
+  paired with stippled graticule micro-dots and a Brussels home beacon (`50.85°N, 4.35°E`).
+- Implemented custom WebGL `ShaderMaterial` stipple points with translucent back-hemisphere
+  depth attenuation (no opaque inner sphere), live UTC solar terminator twilight shading,
+  smooth `data-theme` dark/light transitions using `NormalBlending`, pointer drag with
+  exponential flick inertia, keyboard rotation (`Arrow` keys, `Space`, `Home`/`B`),
+  click-to-recenter `BRU · HH:MM UTC` readout, `IntersectionObserver` lazy loading &
+  off-screen pausing, `prefers-reduced-motion` support, and a static SVG WebGL fallback.
+- Installed `three` (tree-shaken lazy chunk: 134.6 kB gzipped; initial page bootstrap
+  0.87 kB gzipped) while keeping `/blog/` decoupled from the archived `public/assets/three.js`.
+- Verification: `npm test` passed all 15 production checks (including Column 2 globe placement);
+  `npm run test:code` passed all 23 Playwright checks (including desktop/mobile sizing,
+  drag rotation, Brussels recenter, theme switching, keyboard controls, and reduced motion);
+  Impeccable mechanical design detector reported `[]`; Chromium visual inspection confirmed
+  dark/light desktop and mobile rendering with zero console/page errors.
+- Standard startup is unchanged (`npm ci` / `npm run dev`). No deployment was performed;
+  no known blockers.
+
 ## 2026-12-16: Reading list
 
 - Added *Steal Like an Artist* by Austin Kleon to the blog reading list.

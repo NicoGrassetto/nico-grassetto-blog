@@ -153,6 +153,19 @@ test('the blog lists Venture under projects and both accelerators under open sou
   }
 });
 
+test('the blog places the interactive dotted globe at the bottom of column 2 below open source', () => {
+  const openSourceIndex = blog.indexOf('>OPEN SOURCE</h2>');
+  const globeIndex = blog.indexOf('data-dot-globe');
+  const col3Index = blog.indexOf('<!-- Column 3');
+  assert.ok(openSourceIndex !== -1, 'Missing OPEN SOURCE heading');
+  assert.ok(globeIndex !== -1, 'Missing interactive dotted globe');
+  assert.ok(col3Index !== -1, 'Missing Column 3 marker');
+  assert.ok(openSourceIndex < globeIndex && globeIndex < col3Index, 'Globe must appear in column 2 below OPEN SOURCE');
+  assert.match(blog, /data-globe-canvas/);
+  assert.match(blog, /data-globe-recenter/);
+  assert.match(blog, /data-globe-coords/);
+});
+
 test('the blog displays the GitHub contributions graph above the profile photo', () => {
   const graphIndex = blog.indexOf('data-github-contributions');
   const photoIndex = blog.indexOf('class="profile-image-link"');
