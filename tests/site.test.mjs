@@ -122,8 +122,9 @@ test('the blog preserves the original three-column design and sections', () => {
   assert.match(blog, /<dt class="bio-year"[^>]*>2023<\/dt>\s*<dd class="bio-detail"[^>]*>Completed a Bachelor(?:'|&#39;)s degree in Data Science and Artificial Intelligence\.<\/dd>/);
   assert.match(blog, /<dt class="bio-year"[^>]*>2024<\/dt>\s*<dd class="bio-detail"[^>]*>Started working at Microsoft\.<\/dd>/);
   assert.match(blog, /class="reading-list"/);
-  assert.equal([...blog.matchAll(/class="book-item"/g)].length, 6);
+  assert.equal([...blog.matchAll(/class="book-item"/g)].length, 7);
   assert.match(blog, /<span class="book-title"[^>]*>Discourses and Selected Writings<\/span>\s*<span class="book-author"[^>]*>by Epictetus<\/span>/);
+  assert.match(blog, /<span class="book-title"[^>]*>Steal Like an Artist<\/span>\s*<span class="book-author"[^>]*>by Austin Kleon<\/span>/);
   assert.doesNotMatch(blog, /Discopilot|Project Helix|Event Driven Document Processing|Concurrency in Go|The Go Programming Language|100 Go Mistakes|Mining of Massive Datasets|Machine Learning Engineering/);
 });
 

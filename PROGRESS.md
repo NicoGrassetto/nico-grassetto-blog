@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-16: Reading list
+
+- Added *Steal Like an Artist* by Austin Kleon to the blog reading list.
+- `npm test` passed all 13 checks before and after the original change,
+  including the rendered book title and author after the change.
+- After rebasing onto `main` with the draft removals, all 14 production checks
+  passed.
+- Standard startup is unchanged.
+
 ## 2026-12-15: Remove six draft posts
 
 - Deleted the JWT, OpenID Connect, gRPC, Agentic AI, generative AI evaluation,
