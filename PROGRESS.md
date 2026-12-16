@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-16: Blog browser tab title
+
+- Renamed the `/blog/` browser tab title (and README heading) from `NG thoughts`
+  to `Nico Grassetto`. Article titles, routes, and RSS are unchanged.
+- `npm test` passed all 15 checks including the updated exact title assertion.
+- Standard startup is unchanged.
+
 ## 2026-12-16: Interactive Three.js dotted globe on /blog/
 
 - Added a full-column-width (`32rem`) interactive Three.js stipple globe component

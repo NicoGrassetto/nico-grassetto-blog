@@ -40,8 +40,8 @@ test('the homepage immediately redirects to the blog without publishing the arch
   assert.ok(!existsSync(path.join(dist, 'landing')), 'Landing page must not have a public route');
 });
 
-test('the blog index uses NG thoughts as its browser tab title', () => {
-  assert.match(blog, /<title>NG thoughts<\/title>/);
+test('the blog index uses Nico Grassetto as its browser tab title', () => {
+  assert.match(blog, /<title>Nico Grassetto<\/title>/);
 });
 
 test('removed drafts and browser fixtures are not published or retained as posts', () => {
