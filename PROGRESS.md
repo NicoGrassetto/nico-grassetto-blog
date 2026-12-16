@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-17: Add Cabarete pin to dotted globe
+
+- Added Cabarete, Dominican Republic (`19.7498°N, 70.4083°W`) to `GLOBE_PINS` in
+  `src/utils/globeMath.ts` (10 city pins total).
+- Updated `tests/site.test.mjs` pin count and city checks.
+- `npm test` passed all 15 checks; `tests/browser/dot-globe.spec.mjs` passed.
+
 ## 2026-12-16: Blog browser tab title
 
 - Renamed the `/blog/` browser tab title (and README heading) from `NG thoughts`

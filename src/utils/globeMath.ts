@@ -25,6 +25,7 @@ export const GLOBE_PINS: readonly GlobePin[] = [
 	{ id: 'osaka', name: 'Osaka', lat: 34.6937, lon: 135.5023 },
 	{ id: 'kyoto', name: 'Kyoto', lat: 35.0116, lon: 135.7681 },
 	{ id: 'paris', name: 'Paris', lat: 48.8566, lon: 2.3522 },
+	{ id: 'cabarete', name: 'Cabarete', lat: 19.7498, lon: -70.4083 },
 ];
 
 export function latLonToCartesian(latDeg: number, lonDeg: number, radius = 1): [number, number, number] {
