@@ -1,13 +1,15 @@
 ---
-import { INITIAL_VIEW, formatCoordinates } from '../utils/globeMath';
+import { GLOBE_PINS, INITIAL_VIEW, formatCoordinates } from '../utils/globeMath';
 
 const initialCoords = formatCoordinates(INITIAL_VIEW.lat, INITIAL_VIEW.lon);
+const pinNames = GLOBE_PINS.map((pin) => pin.name).join(', ');
 ---
 
 <section
 	class="dot-globe"
-	aria-label="Interactive dotted globe of Earth"
+	aria-label={`Interactive dotted globe of Earth with pins in ${pinNames}`}
 	data-dot-globe
+	data-pin-count={GLOBE_PINS.length}
 	data-state="idle"
 	data-dragging="false"
 	data-spin-paused="false"
@@ -19,10 +21,11 @@ const initialCoords = formatCoordinates(INITIAL_VIEW.lat, INITIAL_VIEW.lon);
 		tabindex="0"
 		role="application"
 		aria-roledescription="interactive 3D globe"
-		aria-label="Interactive dotted globe centered on Europe. Drag or use arrow keys to rotate, Space to pause rotation, B or Home to recenter on Brussels."
+		aria-label={`Interactive dotted globe with pins in ${pinNames}. Drag or use arrow keys to rotate, click a pin to center it, Space to pause rotation, B or Home to recenter on Brussels.`}
 	>
 		<canvas class="dot-globe-canvas" data-globe-canvas aria-hidden="true"></canvas>
 		<div class="dot-globe-hit" aria-hidden="true"></div>
+		<div class="dot-globe-pin-label" data-globe-pin-label hidden aria-hidden="true"></div>
 
 		<svg
 			class="dot-globe-fallback"
@@ -133,9 +136,33 @@ const initialCoords = formatCoordinates(INITIAL_VIEW.lat, INITIAL_VIEW.lon);
 		cursor: grab;
 	}
 
+	.dot-globe-stage[data-hover-pin="true"] .dot-globe-hit {
+		cursor: pointer;
+	}
+
 	.dot-globe[data-dragging="true"] .dot-globe-stage,
 	.dot-globe[data-dragging="true"] .dot-globe-hit {
 		cursor: grabbing;
+	}
+
+	.dot-globe-pin-label {
+		position: absolute;
+		z-index: 5;
+		pointer-events: none;
+		white-space: nowrap;
+		padding: 0.2rem 0.45rem;
+		border-radius: 3px;
+		background-color: var(--bg-secondary);
+		border: 1px solid var(--border-secondary);
+		color: var(--text-primary);
+		font-family: 'Commit Mono', monospace;
+		font-size: 0.6875rem;
+		line-height: 1.2;
+		letter-spacing: 0.02em;
+	}
+
+	.dot-globe-pin-label[hidden] {
+		display: none;
 	}
 
 	.dot-globe-fallback {

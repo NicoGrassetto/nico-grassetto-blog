@@ -106,4 +106,11 @@ test('supports keyboard rotation and stops auto-spin under prefers-reduced-motio
 	await page.keyboard.press('Home');
 	expect(Math.abs(Number(await globe.getAttribute('data-lat')) - 50.85)).toBeLessThan(0.5);
 	expect(Math.abs(Number(await globe.getAttribute('data-lon')) - 4.35)).toBeLessThan(0.5);
+
+	// Hover the centered Brussels pin to verify the tooltip appears
+	const box = await stage.boundingBox();
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+	const pinLabel = page.locator('[data-globe-pin-label]');
+	await expect(pinLabel).toBeVisible();
+	await expect(pinLabel).toHaveText('Brussels');
 });

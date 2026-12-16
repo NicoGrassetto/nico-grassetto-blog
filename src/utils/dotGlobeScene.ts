@@ -13,6 +13,7 @@ import {
 } from 'three';
 import {
 	BRUSSELS_COORDS,
+	GLOBE_PINS,
 	INITIAL_VIEW,
 	buildGraticuleDots,
 	decodeEarthDots,
@@ -171,8 +172,13 @@ const GRATICULE_VERTEX_SHADER = /* glsl */ `
 `;
 
 const BEACON_CORE_VERTEX_SHADER = /* glsl */ `
+	attribute float aHome;
+	attribute float aPinIndex;
 	uniform float uPointScale;
+	uniform float uHoveredIndex;
 	varying float vFront;
+	varying float vHome;
+	varying float vHovered;
 
 	void main() {
 		vec3 unitPos = normalize(position);
@@ -181,7 +187,11 @@ const BEACON_CORE_VERTEX_SHADER = /* glsl */ `
 		vec3 viewDir = normalize(-mvPosition.xyz);
 
 		vFront = smoothstep(-0.15, 0.20, dot(viewNormal, viewDir));
-		gl_PointSize = max(2.0, 6.2 * mix(0.7, 1.0, vFront) * uPointScale * (${CAMERA_Z.toFixed(1)} / -mvPosition.z));
+		vHome = aHome;
+		vHovered = 1.0 - step(0.5, abs(aPinIndex - uHoveredIndex));
+
+		float baseSize = mix(4.8, 6.2, aHome) + vHovered * 1.8;
+		gl_PointSize = max(2.0, baseSize * mix(0.68, 1.0, vFront) * uPointScale * (${CAMERA_Z.toFixed(1)} / -mvPosition.z));
 		gl_Position = projectionMatrix * mvPosition;
 	}
 `;
@@ -190,15 +200,18 @@ const BEACON_CORE_FRAGMENT_SHADER = /* glsl */ `
 	uniform vec3 uColorBeacon;
 	uniform vec3 uColorCore;
 	varying float vFront;
+	varying float vHome;
+	varying float vHovered;
 
 	void main() {
 		vec2 uv = gl_PointCoord - vec2(0.5);
 		float dist = length(uv);
 		if (dist > 0.5) discard;
-		float outer = smoothstep(0.5, 0.30, dist);
-		float inner = smoothstep(0.24, 0.10, dist);
-		vec3 col = mix(uColorBeacon, uColorCore, inner * 0.72 * vFront);
-		float alpha = outer * mix(0.22, 1.0, vFront);
+		float outer = smoothstep(0.5, 0.28, dist);
+		float inner = smoothstep(0.24, 0.09, dist);
+		float coreMix = mix(0.58, 0.78, max(vHome, vHovered));
+		vec3 col = mix(uColorBeacon, uColorCore, inner * coreMix * vFront);
+		float alpha = outer * mix(0.20, 1.0, vFront);
 		gl_FragColor = vec4(col, alpha);
 	}
 `;
@@ -247,6 +260,7 @@ export interface DotGlobeHandle {
 export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 	const stage = root.querySelector<HTMLElement>('[data-globe-stage]')!;
 	const canvas = root.querySelector<HTMLCanvasElement>('[data-globe-canvas]')!;
+	const pinLabelEl = root.querySelector<HTMLElement>('[data-globe-pin-label]')!;
 	const coordsEl = root.querySelector<HTMLElement>('[data-globe-coords]')!;
 	const recenterBtn = root.querySelector<HTMLButtonElement>('[data-globe-recenter]')!;
 	const utcEl = root.querySelector<HTMLElement>('[data-globe-utc]')!;
@@ -330,14 +344,29 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 	landPoints.renderOrder = 1;
 	globeGroup.add(landPoints);
 
-	// 3. Brussels home beacon (core + calm pulse ring)
-	const bruPos = new Float32Array(latLonToCartesian(BRUSSELS_COORDS.lat, BRUSSELS_COORDS.lon, 1.006));
+	// 3. City pins (all 9 locations + calm Brussels home pulse ring)
+	const pinPositions = new Float32Array(GLOBE_PINS.length * 3);
+	const pinHomes = new Float32Array(GLOBE_PINS.length);
+	const pinIndices = new Float32Array(GLOBE_PINS.length);
+	const pinLocalVectors = GLOBE_PINS.map((pin, idx) => {
+		const [x, y, z] = latLonToCartesian(pin.lat, pin.lon, 1.006);
+		pinPositions[idx * 3] = x;
+		pinPositions[idx * 3 + 1] = y;
+		pinPositions[idx * 3 + 2] = z;
+		pinHomes[idx] = pin.home ? 1 : 0;
+		pinIndices[idx] = idx;
+		return new Vector3(x, y, z);
+	});
+
 	const beaconGeo = new BufferGeometry();
-	beaconGeo.setAttribute('position', new BufferAttribute(bruPos, 3));
+	beaconGeo.setAttribute('position', new BufferAttribute(pinPositions, 3));
+	beaconGeo.setAttribute('aHome', new BufferAttribute(pinHomes, 1));
+	beaconGeo.setAttribute('aPinIndex', new BufferAttribute(pinIndices, 1));
 
 	const beaconCoreMat = new ShaderMaterial({
 		uniforms: {
 			uPointScale: { value: 1 },
+			uHoveredIndex: { value: -1 },
 			uColorBeacon: { value: currentPalette.beacon },
 			uColorCore: { value: currentPalette.beaconCore },
 		},
@@ -352,6 +381,10 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 	beaconCore.renderOrder = 2;
 	globeGroup.add(beaconCore);
 
+	const bruPos = new Float32Array(latLonToCartesian(BRUSSELS_COORDS.lat, BRUSSELS_COORDS.lon, 1.006));
+	const homeRingGeo = new BufferGeometry();
+	homeRingGeo.setAttribute('position', new BufferAttribute(bruPos, 3));
+
 	const beaconRingMat = new ShaderMaterial({
 		uniforms: {
 			uPointScale: { value: 1 },
@@ -365,7 +398,7 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		depthTest: false,
 		blending: NormalBlending,
 	});
-	const beaconRing = new Points(beaconGeo, beaconRingMat);
+	const beaconRing = new Points(homeRingGeo, beaconRingMat);
 	beaconRing.renderOrder = 3;
 	globeGroup.add(beaconRing);
 
@@ -376,21 +409,29 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 	let pitchVel = 0;
 	let isDragging = false;
 	let activePointerId: number | null = null;
+	let downPointerX = 0;
+	let downPointerY = 0;
+	let dragDistance = 0;
 	let lastPointerX = 0;
 	let lastPointerY = 0;
 	let lastMoveTime = 0;
+	let pointerLocalX: number | null = null;
+	let pointerLocalY: number | null = null;
+	let hoveredPinIndex = -1;
 	let userPausedSpin = false;
-	let recentering = false;
+	let targetYaw: number | null = null;
+	let targetPitch: number | null = null;
 	let pulsePhase = 0;
 	let cssWidth = 512;
+	let cssHeight = 512;
 
 	let isVisible = true;
 	let rafId = 0;
 	let lastFrameTime = 0;
 	let destroyed = false;
 
-	const brusselsYaw = -BRUSSELS_COORDS.lon * DEG_TO_RAD;
-	const brusselsPitch = BRUSSELS_COORDS.lat * DEG_TO_RAD;
+	const tempWorld = new Vector3();
+	const tempProj = new Vector3();
 
 	function syncUniformPointScale() {
 		const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -407,6 +448,7 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		const height = Math.max(1, Math.round(rect.height));
 		const dpr = Math.min(window.devicePixelRatio || 1, 2);
 		cssWidth = width;
+		cssHeight = height;
 		renderer.setPixelRatio(dpr);
 		renderer.setSize(width, height, false);
 		camera.aspect = width / height;
@@ -435,6 +477,89 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		root.dataset.lon = centerLon.toFixed(1);
 	}
 
+	interface ProjectedPin {
+		index: number;
+		name: string;
+		x: number;
+		y: number;
+	}
+
+	function projectFrontPins(): ProjectedPin[] {
+		globeGroup.updateMatrixWorld(true);
+		const front: ProjectedPin[] = [];
+		for (let i = 0; i < GLOBE_PINS.length; i++) {
+			tempWorld.copy(pinLocalVectors[i]).applyMatrix4(globeGroup.matrixWorld);
+			if (tempWorld.z <= 0.24) continue;
+			tempProj.copy(tempWorld).project(camera);
+			front.push({
+				index: i,
+				name: GLOBE_PINS[i].name,
+				x: (tempProj.x * 0.5 + 0.5) * cssWidth,
+				y: (-tempProj.y * 0.5 + 0.5) * cssHeight,
+			});
+		}
+		return front;
+	}
+
+	function hitTestPin(localX: number, localY: number) {
+		const front = projectFrontPins();
+		let closest: ProjectedPin | null = null;
+		let minDistSq = 14 * 14;
+		for (const pin of front) {
+			const dx = pin.x - localX;
+			const dy = pin.y - localY;
+			const distSq = dx * dx + dy * dy;
+			if (distSq <= minDistSq) {
+				minDistSq = distSq;
+				closest = pin;
+			}
+		}
+		if (!closest) return null;
+		const cluster = front.filter((pin) => {
+			const dx = pin.x - closest!.x;
+			const dy = pin.y - closest!.y;
+			return dx * dx + dy * dy <= 8 * 8;
+		});
+		return { closest, cluster };
+	}
+
+	function clearHoveredPin() {
+		if (hoveredPinIndex !== -1) {
+			hoveredPinIndex = -1;
+			beaconCoreMat.uniforms.uHoveredIndex.value = -1;
+		}
+		pinLabelEl.hidden = true;
+		stage.dataset.hoverPin = 'false';
+	}
+
+	function syncHoveredPin() {
+		if (isDragging || pointerLocalX === null || pointerLocalY === null) {
+			clearHoveredPin();
+			return;
+		}
+		const hit = hitTestPin(pointerLocalX, pointerLocalY);
+		if (!hit) {
+			clearHoveredPin();
+			return;
+		}
+		hoveredPinIndex = hit.closest.index;
+		beaconCoreMat.uniforms.uHoveredIndex.value = hoveredPinIndex;
+		stage.dataset.hoverPin = 'true';
+
+		const label = hit.cluster.map((pin) => pin.name).join(' · ');
+		if (pinLabelEl.textContent !== label) {
+			pinLabelEl.textContent = label;
+		}
+		pinLabelEl.hidden = false;
+
+		const labelWidth = pinLabelEl.offsetWidth;
+		const labelHeight = pinLabelEl.offsetHeight;
+		const left = Math.max(12, Math.min(cssWidth - labelWidth - 12, hit.closest.x - labelWidth / 2));
+		const top = Math.max(12, hit.closest.y - labelHeight - 10);
+		pinLabelEl.style.left = `${left.toFixed(1)}px`;
+		pinLabelEl.style.top = `${top.toFixed(1)}px`;
+	}
+
 	function applyPaletteStep(dt: number) {
 		if (themeProgress >= 1) return;
 		themeProgress = reducedMotion ? 1 : Math.min(1, themeProgress + dt / THEME_TRANSITION_SECONDS);
@@ -455,12 +580,13 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		globeGroup.rotation.y = yaw;
 		beaconRing.visible = !reducedMotion;
 		syncReadout();
+		syncHoveredPin();
 		renderer.render(scene, camera);
 	}
 
 	function needsAnimation(): boolean {
 		if (!isVisible || document.hidden || destroyed) return false;
-		if (isDragging || recentering || themeProgress < 1) return true;
+		if (isDragging || targetYaw !== null || themeProgress < 1) return true;
 		if (Math.abs(yawVel) > 0.002 || Math.abs(pitchVel) > 0.002) return true;
 		if (!reducedMotion && !userPausedSpin) return true;
 		return false;
@@ -488,18 +614,19 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 
 		applyPaletteStep(dt);
 
-		if (recentering) {
-			const dy = shortestAngleDelta(yaw, brusselsYaw);
-			const dp = brusselsPitch - pitch;
+		if (targetYaw !== null && targetPitch !== null) {
+			const dy = shortestAngleDelta(yaw, targetYaw);
+			const dp = targetPitch - pitch;
 			const alpha = reducedMotion ? 1 : 1 - Math.exp(-6.5 * dt);
 			yaw += dy * alpha;
 			pitch += dp * alpha;
 			yawVel = 0;
 			pitchVel = 0;
 			if (Math.abs(dy) < 0.0015 && Math.abs(dp) < 0.0015) {
-				yaw = brusselsYaw;
-				pitch = brusselsPitch;
-				recentering = false;
+				yaw = targetYaw;
+				pitch = targetPitch;
+				targetYaw = null;
+				targetPitch = null;
 			}
 		} else if (!isDragging) {
 			if (Math.abs(yawVel) > 0.0005 || Math.abs(pitchVel) > 0.0005) {
@@ -547,20 +674,33 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		stage.setPointerCapture(event.pointerId);
 		activePointerId = event.pointerId;
 		isDragging = true;
-		recentering = false;
+		targetYaw = null;
+		targetPitch = null;
 		yawVel = 0;
 		pitchVel = 0;
+		downPointerX = event.clientX;
+		downPointerY = event.clientY;
+		dragDistance = 0;
 		lastPointerX = event.clientX;
 		lastPointerY = event.clientY;
 		lastMoveTime = performance.now();
 		root.dataset.dragging = 'true';
+		clearHoveredPin();
 		scheduleFrame();
 	}
 
 	function onPointerMove(event: PointerEvent) {
+		const rect = stage.getBoundingClientRect();
 		if (!isDragging) {
 			if (event.pointerType !== 'touch') {
+				pointerLocalX = event.clientX - rect.left;
+				pointerLocalY = event.clientY - rect.top;
 				stage.dataset.hoverSphere = isInsideSphere(event.clientX, event.clientY) ? 'true' : 'false';
+				const prevHovered = hoveredPinIndex;
+				syncHoveredPin();
+				if (prevHovered !== hoveredPinIndex) {
+					renderer.render(scene, camera);
+				}
 			}
 			return;
 		}
@@ -569,12 +709,13 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		const now = performance.now();
 		const dx = event.clientX - lastPointerX;
 		const dy = event.clientY - lastPointerY;
+		dragDistance = Math.hypot(event.clientX - downPointerX, event.clientY - downPointerY);
 		const dt = Math.max(0.008, (now - lastMoveTime) / 1000);
 		lastPointerX = event.clientX;
 		lastPointerY = event.clientY;
 		lastMoveTime = now;
 
-		const sensitivity = (2.6 / Math.max(220, cssWidth));
+		const sensitivity = 2.6 / Math.max(220, cssWidth);
 		const dYaw = dx * sensitivity;
 		const dPitch = dy * sensitivity;
 		yaw += dYaw;
@@ -594,6 +735,15 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		if (stage.hasPointerCapture(event.pointerId)) {
 			stage.releasePointerCapture(event.pointerId);
 		}
+		if (dragDistance < 5) {
+			const rect = stage.getBoundingClientRect();
+			const hit = hitTestPin(event.clientX - rect.left, event.clientY - rect.top);
+			if (hit) {
+				const pin = GLOBE_PINS[hit.closest.index];
+				focusOnCoords(pin.lat, pin.lon);
+				return;
+			}
+		}
 		if (performance.now() - lastMoveTime > 90) {
 			yawVel = 0;
 			pitchVel = 0;
@@ -602,7 +752,14 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 	}
 
 	function onPointerLeave() {
+		pointerLocalX = null;
+		pointerLocalY = null;
 		stage.dataset.hoverSphere = 'false';
+		const prevHovered = hoveredPinIndex;
+		clearHoveredPin();
+		if (prevHovered !== -1) {
+			renderer.render(scene, camera);
+		}
 	}
 
 	function onKeyDown(event: KeyboardEvent) {
@@ -612,25 +769,29 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		switch (event.key) {
 			case 'ArrowLeft':
 				event.preventDefault();
-				recentering = false;
+				targetYaw = null;
+				targetPitch = null;
 				yaw -= stepYaw;
 				renderOnce();
 				break;
 			case 'ArrowRight':
 				event.preventDefault();
-				recentering = false;
+				targetYaw = null;
+				targetPitch = null;
 				yaw += stepYaw;
 				renderOnce();
 				break;
 			case 'ArrowUp':
 				event.preventDefault();
-				recentering = false;
+				targetYaw = null;
+				targetPitch = null;
 				pitch = Math.max(-MAX_PITCH, pitch - stepPitch);
 				renderOnce();
 				break;
 			case 'ArrowDown':
 				event.preventDefault();
-				recentering = false;
+				targetYaw = null;
+				targetPitch = null;
 				pitch = Math.min(MAX_PITCH, pitch + stepPitch);
 				renderOnce();
 				break;
@@ -653,18 +814,24 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 		}
 	}
 
-	function recenterOnBrussels() {
-		recentering = true;
+	function focusOnCoords(latDeg: number, lonDeg: number) {
+		targetYaw = -lonDeg * DEG_TO_RAD;
+		targetPitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, latDeg * DEG_TO_RAD));
 		yawVel = 0;
 		pitchVel = 0;
 		if (reducedMotion) {
-			yaw = brusselsYaw;
-			pitch = brusselsPitch;
-			recentering = false;
+			yaw = targetYaw;
+			pitch = targetPitch;
+			targetYaw = null;
+			targetPitch = null;
 			renderOnce();
 			return;
 		}
 		scheduleFrame();
+	}
+
+	function recenterOnBrussels() {
+		focusOnCoords(BRUSSELS_COORDS.lat, BRUSSELS_COORDS.lon);
 	}
 
 	// Live theme synchronization via data-theme MutationObserver
@@ -773,6 +940,7 @@ export function mountDotGlobe(root: HTMLElement): DotGlobeHandle | null {
 			landGeo.dispose();
 			landMat.dispose();
 			beaconGeo.dispose();
+			homeRingGeo.dispose();
 			beaconCoreMat.dispose();
 			beaconRingMat.dispose();
 			renderer.dispose();

@@ -8,7 +8,12 @@
 - Generated a compact 4.5 KB Natural Earth 1:50m Fibonacci sphere land and coastline
   classification dataset (`src/data/earthDots.ts`) via `scripts/generate-earth-dots.mjs`
   (18,000 samples → 3,686 inland + 1,436 coastline dots, verified through the South Pole)
-  paired with stippled graticule micro-dots and a Brussels home beacon (`50.85°N, 4.35°E`).
+  paired with stippled graticule micro-dots and 9 interactive city pins (Brussels home
+  beacon with pulse ring, Seattle, Venice, Padua, London, Tokyo, Osaka, Kyoto, Paris)
+  with hover labels (clustering tight pairs like `Venice · Padua` and `Osaka · Kyoto`)
+  and click-to-center.
+- Removed the blue focus outline during pointer interaction (`stage.focus()` removed
+  from `pointerdown`; stage/button focus uses subtle typographic cues).
 - Implemented custom WebGL `ShaderMaterial` stipple points with translucent back-hemisphere
   depth attenuation (no opaque inner sphere), live UTC solar terminator twilight shading,
   smooth `data-theme` dark/light transitions using `NormalBlending`, pointer drag with

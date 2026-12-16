@@ -164,6 +164,10 @@ test('the blog places the interactive dotted globe at the bottom of column 2 bel
   assert.match(blog, /data-globe-canvas/);
   assert.match(blog, /data-globe-recenter/);
   assert.match(blog, /data-globe-coords/);
+  assert.match(blog, /data-pin-count="9"/);
+  for (const city of ['Brussels', 'Seattle', 'Venice', 'Padua', 'London', 'Tokyo', 'Osaka', 'Kyoto', 'Paris']) {
+    assert.ok(blog.includes(city), `Missing globe pin reference for ${city}`);
+  }
 });
 
 test('the blog displays the GitHub contributions graph above the profile photo', () => {

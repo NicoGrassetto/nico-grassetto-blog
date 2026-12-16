@@ -4,8 +4,28 @@ const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
+export interface GlobePin {
+	id: string;
+	name: string;
+	lat: number;
+	lon: number;
+	home?: boolean;
+}
+
 export const BRUSSELS_COORDS = { lat: 50.8503, lon: 4.3517 } as const;
 export const INITIAL_VIEW = { lat: 30, lon: 8 } as const;
+
+export const GLOBE_PINS: readonly GlobePin[] = [
+	{ id: 'brussels', name: 'Brussels', lat: 50.8503, lon: 4.3517, home: true },
+	{ id: 'seattle', name: 'Seattle', lat: 47.6062, lon: -122.3321 },
+	{ id: 'venice', name: 'Venice', lat: 45.4408, lon: 12.3155 },
+	{ id: 'padua', name: 'Padua', lat: 45.4064, lon: 11.8768 },
+	{ id: 'london', name: 'London', lat: 51.5074, lon: -0.1278 },
+	{ id: 'tokyo', name: 'Tokyo', lat: 35.6762, lon: 139.6503 },
+	{ id: 'osaka', name: 'Osaka', lat: 34.6937, lon: 135.5023 },
+	{ id: 'kyoto', name: 'Kyoto', lat: 35.0116, lon: 135.7681 },
+	{ id: 'paris', name: 'Paris', lat: 48.8566, lon: 2.3522 },
+];
 
 export function latLonToCartesian(latDeg: number, lonDeg: number, radius = 1): [number, number, number] {
 	const lat = latDeg * DEG_TO_RAD;
