@@ -138,6 +138,8 @@ test('the blog places attributed quotes between posts and the reading list', () 
   assert.match(section, /<cite[^>]*>Orson Welles<\/cite>/);
   assert.match(section, /The most beautiful emotions are those which you are not able to explain\./);
   assert.match(section, /<cite[^>]*>Charles Baudelaire<\/cite>/);
+  assert.match(section, /Make it work, make it right, make it fast\./);
+  assert.match(section, /<cite[^>]*>Kent Beck<\/cite>/);
   assert.match(section, /class="quote-group" aria-hidden="true"/);
   assert.doesNotMatch(section, /<button|>QUOTES<\/h2>/);
   assert.match(blog, /aria-label="Favorite quotes" tabindex="0" data-quote-ticker/);

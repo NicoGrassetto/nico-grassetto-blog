@@ -46,6 +46,11 @@
 
 ## 2026-12-27: Favorite quote ticker
 
+- Added “Make it work, make it right, make it fast.” to the quote list,
+  attributed to Kent Beck. The phrase is commonly attributed to Beck, though
+  an earlier 1983 version is credited to Stephen C. Johnson and Brian W. Kernighan.
+- After the addition, all 19 production checks and all 5 quote-ticker
+  Playwright checks passed; `git diff --check` passed.
 - Added `QuoteTicker.astro` between posts and the reading list, with no heading
   or pause button. It spans the full column with 8px gaps to the surrounding
   hatch dividers; spacing outside the ticker remains unchanged.
@@ -53,7 +58,8 @@
   the measured reference ticker on kitlangton.com. A ResizeObserver keeps the
   speed constant when the content or layout changes.
 - The editable `quotes` array in `src/pages/blog/index.astro` contains the
-  Welles quote and the user-provided Baudelaire quote. Welles's attribution
+  Welles quote, the user-provided Baudelaire quote, and “Make it work, make it
+  right, make it fast,” commonly attributed to Kent Beck. Welles's attribution
   was checked against Henry Jaglom's reported account; the Baudelaire
   attribution is user-supplied and has not been independently verified.
 - Hover pauses the animation. Keyboard focus or a tap reveals the full quotes;

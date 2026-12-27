@@ -68,6 +68,8 @@ for (const width of [1600, 740, 390]) {
     await expect(quote).toContainText('Orson Welles');
     await expect(quote).toContainText('The most beautiful emotions are those which you are not able to explain.');
     await expect(quote).toContainText('Charles Baudelaire');
+    await expect(quote).toContainText('Make it work, make it right, make it fast.');
+    await expect(quote).toContainText('Kent Beck');
     expect(await quote.evaluate((el) => el.scrollWidth <= el.parentElement.clientWidth)).toBe(true);
 
     await ticker.evaluate((el) => el.blur());
@@ -90,9 +92,10 @@ test('shows the full quote without motion when reduced motion is preferred', asy
   await expect(ticker.locator('.quote-group[aria-hidden="true"]')).toBeHidden();
   expect(await ticker.locator('.quote-track').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   expect(await ticker.locator('.quote-track').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await expect(ticker.getByRole('blockquote')).toHaveCount(2);
+  await expect(ticker.getByRole('blockquote')).toHaveCount(3);
   await expect(ticker.getByRole('blockquote').first()).toContainText('The enemy of art is the absence of limitations.');
-  await expect(ticker.getByRole('blockquote').last()).toContainText('The most beautiful emotions are those which you are not able to explain.');
+  await expect(ticker.getByRole('blockquote').nth(1)).toContainText('The most beautiful emotions are those which you are not able to explain.');
+  await expect(ticker.getByRole('blockquote').last()).toContainText('Make it work, make it right, make it fast.');
 });
 
 test('keeps a readable quote and attribution when JavaScript is disabled', async ({ browser }) => {
@@ -102,11 +105,13 @@ test('keeps a readable quote and attribution when JavaScript is disabled', async
 
   const ticker = page.locator('[data-quote-ticker]');
   await ticker.scrollIntoViewIfNeeded();
-  await expect(ticker.getByRole('blockquote')).toHaveCount(2);
+  await expect(ticker.getByRole('blockquote')).toHaveCount(3);
   await expect(ticker.getByRole('blockquote').first()).toContainText('The enemy of art is the absence of limitations.');
-  await expect(ticker.getByRole('blockquote').last()).toContainText('The most beautiful emotions are those which you are not able to explain.');
+  await expect(ticker.getByRole('blockquote').nth(1)).toContainText('The most beautiful emotions are those which you are not able to explain.');
+  await expect(ticker.getByRole('blockquote').last()).toContainText('Make it work, make it right, make it fast.');
   await expect(ticker.locator('cite').first()).toHaveText('Orson Welles');
-  await expect(ticker.locator('.quote-group:not([aria-hidden]) cite').last()).toHaveText('Charles Baudelaire');
+  await expect(ticker.locator('.quote-group:not([aria-hidden]) cite').nth(1)).toHaveText('Charles Baudelaire');
+  await expect(ticker.locator('.quote-group:not([aria-hidden]) cite').last()).toHaveText('Kent Beck');
   await expect(ticker.getByRole('button')).toHaveCount(0);
   expect(await ticker.locator('.quote-track').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await context.close();
