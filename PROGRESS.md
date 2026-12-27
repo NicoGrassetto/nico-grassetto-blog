@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-27: Add Nietzsche to the reading list
+
+- Added *Thus Spoke Zarathustra* by Friedrich Nietzsche to the blog reading
+  list and updated the production assertion for the rendered title and author.
+- Baseline and final `npm test` passed all 19 checks.
+
 ## 2026-12-27: Keep quote ticker moving on hover
 
 - Corrected hover behavior per the user's clarification: pointer hover no
