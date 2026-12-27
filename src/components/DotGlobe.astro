@@ -49,7 +49,6 @@ const pinNames = GLOBE_PINS.map((pin) => pin.name).join(', ');
 			data-globe-recenter
 			title="Recenter globe on Brussels (50.9°N, 4.4°E)"
 		>
-			<span class="dot-globe-beacon-dot" aria-hidden="true"></span>
 			<span>BRU</span>
 			<span class="dot-globe-sep" aria-hidden="true">·</span>
 			<span class="dot-globe-utc" data-globe-utc>--:-- UTC</span>
@@ -230,14 +229,6 @@ const pinNames = GLOBE_PINS.map((pin) => pin.name).join(', ');
 		outline: none;
 		text-decoration: underline;
 		text-underline-offset: 4px;
-	}
-
-	.dot-globe-beacon-dot {
-		width: 6px;
-		height: 6px;
-		border-radius: 9999px;
-		background-color: var(--link-hover);
-		flex-shrink: 0;
 	}
 
 	.dot-globe-sep {

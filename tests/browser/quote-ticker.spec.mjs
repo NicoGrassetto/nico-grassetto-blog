@@ -59,7 +59,11 @@ for (const width of [1600, 740, 390]) {
 
     await ticker.hover();
     expect(await track.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('paused');
+    const pausedTransform = await track.evaluate((el) => getComputedStyle(el).transform);
+    await page.waitForTimeout(250);
+    expect(await track.evaluate((el) => getComputedStyle(el).transform)).toBe(pausedTransform);
     await page.mouse.move(0, 0);
+    await expect.poll(() => track.evaluate((el) => getComputedStyle(el).transform)).not.toBe(pausedTransform);
     await ticker.focus();
     expect(await track.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
     expect(await ticker.locator('.quote-group[aria-hidden="true"]').isVisible()).toBe(false);

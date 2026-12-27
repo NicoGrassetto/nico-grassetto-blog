@@ -36,6 +36,13 @@ const { quotes } = Astro.props;
 		});
 		observer.observe(group);
 		ticker.dataset.ready = 'true';
+
+		ticker.addEventListener('pointerenter', () => {
+			for (const animation of track.getAnimations()) animation.pause();
+		});
+		ticker.addEventListener('pointerleave', () => {
+			for (const animation of track.getAnimations()) animation.play();
+		});
 	}
 </script>
 

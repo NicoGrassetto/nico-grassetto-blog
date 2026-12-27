@@ -1,5 +1,21 @@
 # Progress
 
+## 2026-12-27: Quote hover pause and globe recenter indicator
+
+- Removed the decorative blue dot and its unused CSS from the globe recenter
+  button. The `BRU` label, live UTC clock, Brussels pin, and recenter action
+  remain unchanged.
+- Quote pointer entry now pauses the animation itself; pointer exit resumes it.
+  This also handles animations resumed programmatically, which can override
+  CSS's play state. Keyboard focus and reduced-motion behavior are unchanged.
+- Strengthened the existing hover checks to verify that text position remains
+  identical over 250ms and moves again after pointer exit. The stronger check
+  failed before the fix and passed afterward.
+- Baseline and final `npm test` passed all 19 checks. All 7 focused quote/globe
+  browser checks passed, including the existing drag, recenter, keyboard,
+  responsive, and theme behavior. `git diff --check` passed.
+- The local preview was refreshed. Standard startup remains unchanged.
+
 ## 2026-12-27: Inline editorial statuses
 
 - Removed status filter tabs from the editorial canvas. Published posts, drafts,

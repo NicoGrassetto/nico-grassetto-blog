@@ -180,6 +180,7 @@ test('the blog places the interactive dotted globe at the bottom of column 2 bel
   assert.ok(openSourceIndex < globeIndex && globeIndex < col3Index, 'Globe must appear in column 2 below OPEN SOURCE');
   assert.match(blog, /data-globe-canvas/);
   assert.match(blog, /data-globe-recenter/);
+  assert.doesNotMatch(blog, /dot-globe-beacon-dot/);
   assert.match(blog, /data-globe-coords/);
   assert.match(blog, /data-pin-count="10"/);
   for (const city of ['Brussels', 'Seattle', 'Venice', 'Padua', 'London', 'Tokyo', 'Osaka', 'Kyoto', 'Paris', 'Cabarete']) {
