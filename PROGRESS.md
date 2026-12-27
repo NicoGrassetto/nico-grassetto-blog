@@ -68,6 +68,11 @@
   passed; the design hook reported no deterministic issues.
 - Standard startup remains `npm ci` / `npm run dev`; the local server is running
   on port 4321. No deployment was performed.
+- Before pushing to `main`, rebased the quote ticker onto the newer editorial
+  canvas and flow-draft changes. Preserved both feature rows and all progress
+  entries when resolving the two documentation conflicts; code merged cleanly.
+  Restored dependencies from the updated lockfile, then all 19 production checks
+  and the 9 focused browser checks passed. The worktree was clean.
 
 ## 2026-12-17: Add Cabarete pin to dotted globe
 
