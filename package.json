@@ -22,8 +22,10 @@
     "astro": "^5.9.1",
     "js-yaml": "^5.6.1",
     "katex": "^0.16.38",
+    "marked": "^18.4.4",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
+    "sanitize-html": "^2.19.0",
     "three": "^0.187.0"
   }
 }

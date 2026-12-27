@@ -34,7 +34,17 @@
     form, .editor { display: grid; gap: 8px; margin-top: 16px; }
     label { font-weight: 600; font-size: 12px; }
     input, textarea { width: 100%; padding: 8px 10px; color: inherit; background: var(--background-color-default, #fff); border: 1px solid var(--border-color-default, #d0d7de); border-radius: 6px; }
-    textarea { min-height: 64px; resize: vertical; }
+    textarea { min-height: 240px; resize: vertical; font-family: var(--font-mono, ui-monospace, monospace); line-height: 1.6; }
+    .editor-tools { display: flex; flex-wrap: wrap; gap: 5px; }
+    .editor-tools button { min-width: 34px; padding: 5px 9px; }
+    .editor-tools button[aria-pressed="true"] { border-color: var(--true-color-blue, #0969da); font-weight: 600; }
+    .preview { min-height: 240px; padding: 8px 12px; border: 1px solid var(--border-color-default, #d0d7de); border-radius: 6px; overflow-wrap: anywhere; }
+    .preview pre { overflow-x: auto; }
+    .preview blockquote { margin-left: 0; padding-left: 12px; border-left: 2px solid var(--border-color-default, #d0d7de); }
+    .preview ul, .preview ol { list-style: revert; padding-left: 24px; }
+    .preview li { padding: 0; border: 0; }
+    .preview a { color: var(--true-color-blue, #0969da); }
+    .hint { margin: 0; color: var(--text-color-muted, #57606a); font-size: 12px; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .primary { background: var(--true-color-blue, #0969da); border-color: transparent; color: #fff; font-weight: 600; }
     .primary:hover { filter: brightness(.9); background: var(--true-color-blue, #0969da); }
@@ -62,6 +72,7 @@
   let state;
   let filter = "all";
   let busy = false;
+  let dirty = false;
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -77,21 +88,23 @@
     return result;
   }
   async function refresh() {
-    try { state = await request("/api/state"); error(""); render(); }
+    if (dirty && !confirm("Discard the unsaved idea changes and refresh?")) return;
+    try { state = await request("/api/state"); dirty = false; error(""); render(); }
     catch (e) { error(`Could not load the editorial list: ${e.message}`); }
   }
   async function save(ideas) {
     if (busy) return false;
     busy = true;
-    document.querySelectorAll("button").forEach((button) => button.disabled = true);
+    document.querySelectorAll("button, input, textarea").forEach((control) => control.disabled = true);
     try {
       const result = await request("/api/ideas", { method: "PUT", headers: { "Content-Type": "application/json", "X-Canvas-Token": token }, body: JSON.stringify({ ideas, revision: state.revision }) });
       state = { ...state, ...result };
+      dirty = false;
       error("");
       render();
       return true;
     } catch (e) { error(`Could not save ideas: ${e.message}`); return false; }
-    finally { busy = false; document.querySelectorAll("button").forEach((button) => button.disabled = false); }
+    finally { busy = false; document.querySelectorAll("button, input, textarea").forEach((control) => control.disabled = false); }
   }
   function makeEditor(idea, onSave, onCancel) {
     const form = element("form", undefined, "editor");
@@ -99,18 +112,57 @@
     const title = document.createElement("input");
     title.required = true; title.maxLength = 500; title.value = idea.title;
     titleLabel.append(title);
-    const notesLabel = element("label", "Notes (optional)");
+    const notesLabel = element("label", "Markdown notes (optional)");
     const notes = document.createElement("textarea");
-    notes.maxLength = 10000; notes.value = idea.notes;
-    notesLabel.append(notes);
+    notes.value = idea.notes;
+    notes.placeholder = "Write your idea in Markdown...";
+    const tools = element("div", undefined, "editor-tools");
+    const preview = element("div", undefined, "preview");
+    preview.hidden = true;
+    const write = element("button", "Write"); write.type = "button"; write.setAttribute("aria-pressed", "true");
+    const showPreview = element("button", "Preview"); showPreview.type = "button"; showPreview.setAttribute("aria-pressed", "false");
+    write.onclick = () => {
+      notes.hidden = false; preview.hidden = true;
+      write.setAttribute("aria-pressed", "true"); showPreview.setAttribute("aria-pressed", "false");
+      notes.focus();
+    };
+    showPreview.onclick = async () => {
+      showPreview.disabled = true;
+      try {
+        const result = await request("/api/preview", { method: "POST", headers: { "Content-Type": "application/json", "X-Canvas-Token": token }, body: JSON.stringify({ notes: notes.value }) });
+        preview.innerHTML = result.html || "<p>Nothing to preview yet.</p>";
+        notes.hidden = true; preview.hidden = false;
+        write.setAttribute("aria-pressed", "false"); showPreview.setAttribute("aria-pressed", "true");
+      } catch (e) { error(`Could not preview Markdown: ${e.message}`); }
+      finally { showPreview.disabled = false; }
+    };
+    tools.append(write, showPreview);
+    for (const [label, before, after, example] of [
+      ["Bold", "**", "**", "bold text"], ["Italic", "*", "*", "italic text"],
+      ["Heading", "## ", "", "Heading"], ["List", "- ", "", "List item"],
+      ["Link", "[", "](https://)", "link text"], ["Code", "`", "`", "code"],
+    ]) {
+      const button = element("button", label); button.type = "button";
+      button.onclick = () => {
+        if (notes.hidden) write.click();
+        const start = notes.selectionStart, end = notes.selectionEnd;
+        const selected = notes.value.slice(start, end) || example;
+        notes.setRangeText(before + selected + after, start, end, "end");
+        notes.focus(); notes.setSelectionRange(start + before.length, start + before.length + selected.length);
+        dirty = true;
+      };
+      tools.append(button);
+    }
     const actions = element("div", undefined, "actions");
     const submit = element("button", idea.id ? "Save changes" : "Add idea", "primary");
     submit.type = "submit";
     actions.append(submit);
     if (onCancel) {
-      const cancel = element("button", "Cancel"); cancel.type = "button"; cancel.onclick = onCancel; actions.append(cancel);
+      const cancel = element("button", "Cancel"); cancel.type = "button"; cancel.onclick = () => { if (!dirty || confirm("Discard the unsaved idea changes?")) { dirty = false; onCancel(); } }; actions.append(cancel);
     }
-    form.append(titleLabel, notesLabel, actions);
+    notesLabel.append(notes);
+    form.append(titleLabel, notesLabel, tools, preview, element("p", "Use Markdown for headings, links, lists, and code.", "hint"), actions);
+    form.oninput = () => { dirty = true; };
     form.onsubmit = (event) => {
       event.preventDefault();
       if (!title.value.trim()) { title.setCustomValidity("Enter a title."); title.reportValidity(); return; }
@@ -119,51 +171,68 @@
     title.oninput = () => title.setCustomValidity("");
     return form;
   }
+  function renderPosts() {
+    const posts = state.posts.filter((post) => filter === "all" || post.status === filter);
+    const heading = element("div", undefined, "section-heading");
+    heading.append(element("h2", filter === "draft" ? "Drafts" : filter === "published" ? "Published" : "Writing"), element("span", "From src/content/blog"));
+    const section = element("section"); section.id = "post-section";
+    section.append(heading);
+    if (!posts.length) section.append(element("p", "No posts in this view yet.", "empty"));
+    const list = element("ul");
+    for (const post of posts) {
+      const row = element("li");
+      row.append(element("div", post.title, "title"));
+      const meta = element("div", undefined, "meta");
+      meta.append(element("span", post.status === "draft" ? "Draft" : "Published", "badge"), document.createTextNode(`${post.date} · ${post.path}`));
+      row.append(meta); list.append(row);
+    }
+    section.append(list);
+    return section;
+  }
+  function updateCounts() {
+    const counts = { all: state.posts.length + state.ideas.length, published: state.posts.filter((post) => post.status === "published").length, draft: state.posts.filter((post) => post.status === "draft").length, idea: state.ideas.length };
+    for (const button of filters.querySelectorAll("button")) button.querySelector(".count").textContent = counts[button.dataset.filter];
+    return counts;
+  }
   function render() {
     const counts = { all: state.posts.length + state.ideas.length, published: state.posts.filter((post) => post.status === "published").length, draft: state.posts.filter((post) => post.status === "draft").length, idea: state.ideas.length };
     filters.replaceChildren();
     for (const [key, label] of [["all", "All"], ["published", "Published"], ["draft", "Drafts"], ["idea", "Ideas"]]) {
       const button = element("button", label);
       button.type = "button";
+      button.dataset.filter = key;
       button.setAttribute("aria-pressed", String(filter === key));
       button.append(element("span", String(counts[key]), "count"));
-      button.onclick = () => { filter = key; render(); };
+      button.onclick = () => {
+        if (dirty && !confirm("Discard the unsaved idea changes?")) return;
+        dirty = false; filter = key; render();
+      };
       filters.append(button);
     }
     content.replaceChildren();
     if (filter !== "idea") {
-      const posts = state.posts.filter((post) => filter === "all" || post.status === filter);
-      const heading = element("div", undefined, "section-heading");
-      heading.append(element("h2", filter === "draft" ? "Drafts" : filter === "published" ? "Published" : "Writing"), element("span", "From src/content/blog"));
-      content.append(heading);
-      if (!posts.length) content.append(element("p", "No posts in this view yet.", "empty"));
-      const list = element("ul");
-      for (const post of posts) {
-        const row = element("li");
-        row.append(element("div", post.title, "title"));
-        const meta = element("div", undefined, "meta");
-        meta.append(element("span", post.status === "draft" ? "Draft" : "Published", "badge"), document.createTextNode(`${post.date} · ${post.path}`));
-        row.append(meta); list.append(row);
-      }
-      content.append(list);
+      content.append(renderPosts());
     }
     if (filter === "all" || filter === "idea") {
       const heading = element("div", undefined, "section-heading");
-      heading.append(element("h2", "Ideas"), element("span", "Saved in docs/blog-ideas.json"));
+      heading.append(element("h2", "Ideas"), element("span", "Saved in docs/blog-ideas.sqlite"));
       content.append(heading);
       if (!state.ideas.length) content.append(element("p", "No ideas yet. Capture one below.", "empty"));
       const list = element("ul");
       for (const idea of state.ideas) {
         const row = element("li");
         row.append(element("div", idea.title, "title"));
-        if (idea.notes) row.append(element("p", idea.notes, "notes"));
+        if (idea.notes) row.append(element("p", idea.notes.length > 240 ? `${idea.notes.slice(0, 240)}…` : idea.notes, "notes"));
         const actions = element("div", undefined, "actions");
         const edit = element("button", "Edit"); edit.type = "button";
         edit.onclick = () => {
+          if (dirty && !confirm("Discard the unsaved idea changes?")) return;
+          dirty = false;
           row.replaceChildren(makeEditor(idea, (updated) => save(state.ideas.map((item) => item.id === idea.id ? updated : item)), render));
         };
         const remove = element("button", "Delete"); remove.type = "button";
         remove.onclick = () => {
+          if (dirty && !confirm("Discard the unsaved idea changes?")) return;
           if (confirm(`Delete "${idea.title}"?`)) save(state.ideas.filter((item) => item.id !== idea.id));
         };
         actions.append(edit, remove); row.append(actions); list.append(row);
@@ -172,7 +241,20 @@
     }
   }
   document.querySelector("#refresh").onclick = refresh;
+  window.addEventListener("beforeunload", (event) => {
+    if (dirty) { event.preventDefault(); event.returnValue = ""; }
+  });
   refresh();
+  setInterval(async () => {
+    try {
+      const posts = await request("/api/posts");
+      if (!state || JSON.stringify(posts) === JSON.stringify(state.posts)) return;
+      state.posts = posts;
+      updateCounts();
+      const section = document.querySelector("#post-section");
+      if (section) section.replaceWith(renderPosts());
+    } catch (e) { error(`Could not update posts automatically: ${e.message}`); }
+  }, 10000);
 </script>
 </body>
 </html>

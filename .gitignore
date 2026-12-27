@@ -27,3 +27,8 @@ pnpm-debug.log*
 
 # vscode settings
 .vscode/
+
+# transient SQLite transaction journals
+docs/blog-ideas.sqlite-journal
+docs/blog-ideas.sqlite-wal
+docs/blog-ideas.sqlite-shm

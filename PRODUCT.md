@@ -20,7 +20,8 @@ tracker provides an overview of writing at every stage.
 
 - Blog posts live in `src/content/blog/`; draft posts are excluded from the
   public site and RSS feed.
-- Ideas can be added and edited in a repository file without publishing them.
+- Ideas can be added and edited as Markdown in a repository SQLite database
+  without publishing them.
 - Existing article URLs and the standard Astro startup path must remain intact.
 
 ## Evidence on Hand

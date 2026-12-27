@@ -1,5 +1,22 @@
 # Progress
 
+## 2026-12-27: SQLite ideas and Markdown editing
+
+- The editorial canvas now reads post statuses on open and checks for changes
+  every 10 seconds without clearing an in-progress idea. Ideas are stored in
+  `docs/blog-ideas.sqlite`; a transactional one-time import preserves any
+  existing `docs/blog-ideas.json` data, and stale saves are rejected.
+- Added a larger Markdown editor with formatting shortcuts and a sanitized
+  preview. The legacy JSON remains as an unsynchronized backup.
+- Baseline `npm test` passed 16 checks. After the change, `npm test` passed 18
+  checks, including migration, conflict handling, and preview sanitization.
+  Browser checks at 1100px and 390px covered long Markdown, preview, and live
+  post updates while editing. The design detector returned no findings; the
+  open canvas action returned two published posts and seven drafts.
+- Standard site startup is unchanged. The canvas requires Node.js 22.13+.
+  The SQLite database is repository-visible and must be committed to share
+  changes; Git cannot merge concurrent edits to its binary file automatically.
+
 ## 2026-12-27: Blog editorial canvas
 
 - Added the project-scoped Copilot canvas at `.github/extensions/blog-editorial/`.

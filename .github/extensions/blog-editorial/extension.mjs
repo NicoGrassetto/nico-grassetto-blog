@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createCanvas, joinSession } from "@microsoft/copilot-sdk/extension";
 import manifest from "./extension.json" with { type: "json" };
-import { readState, saveIdeas } from "./store.mjs";
+import { readPosts, readState, saveIdeas } from "./store.mjs";
+import { renderMarkdown } from "./markdown.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
@@ -33,19 +34,26 @@ async function startServer() {
                 res.end(html.replace("__CANVAS_TOKEN__", token));
             } else if (req.method === "GET" && req.url === "/api/state") {
                 json(res, 200, await readState(root));
-            } else if (req.method === "PUT" && req.url === "/api/ideas") {
+            } else if (req.method === "GET" && req.url === "/api/posts") {
+                json(res, 200, await readPosts(root));
+            } else if ((req.method === "PUT" && req.url === "/api/ideas") || (req.method === "POST" && req.url === "/api/preview")) {
                 if (req.headers["x-canvas-token"] !== token || req.headers.origin !== `http://${req.headers.host}`) {
                     return json(res, 403, { error: "Request not authorized." });
                 }
                 let body = "";
                 for await (const chunk of req) {
                     body += chunk;
-                    if (body.length > 100_000) return json(res, 413, { error: "Ideas list is too large." });
+                    if (body.length > 5_000_000) return json(res, 413, { error: "Request exceeds the 5 MB limit." });
                 }
                 const payload = JSON.parse(body);
-                const pending = writeQueue.then(() => saveIdeas(root, payload));
-                writeQueue = pending.catch(() => {});
-                json(res, 200, await pending);
+                if (req.url === "/api/preview") {
+                    if (typeof payload.notes !== "string") return json(res, 400, { error: "Markdown notes must be text." });
+                    json(res, 200, { html: renderMarkdown(payload.notes) });
+                } else {
+                    const pending = writeQueue.then(() => saveIdeas(root, payload));
+                    writeQueue = pending.catch(() => {});
+                    json(res, 200, await pending);
+                }
             } else {
                 json(res, 404, { error: "Not found." });
             }

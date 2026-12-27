@@ -41,17 +41,24 @@ The blog listing and RSS share [getPublishedPosts](src/utils/getPublishedPosts.t
 
 ## Editorial canvas
 
-The project-scoped Copilot canvas **Blog editorial** lists published posts and
-drafts directly from `src/content/blog/`. Open it by asking Copilot to open the
-blog editorial canvas. Use its Ideas section to add, edit, or delete ideas;
-they are saved in [`docs/blog-ideas.json`](docs/blog-ideas.json), not published
-as posts. This file is tracked in the repository and is visible to anyone with
-repository access, so do not put private information in it. Changes to ideas
-need to be committed to persist in Git. Click Refresh to pick up external
-changes; if another edit conflicts with yours, refresh before saving again.
+The project-scoped Copilot canvas **Blog editorial** loads published posts and
+drafts directly from `src/content/blog/` and checks for changes every 10 seconds.
+Open it by asking Copilot to open the blog editorial canvas. The Ideas section
+provides a Markdown editor and preview; ideas are stored in the repository's
+`docs/blog-ideas.sqlite` database and are not published as posts. The database
+is visible to anyone with repository access, and changes must be committed to
+persist in Git. SQLite files cannot be merged like text: coordinate edits
+across branches and preserve both copies if there is a Git conflict.
 
-The extension lives in `.github/extensions/blog-editorial/` and needs the
-project dependencies installed with `npm install` or `npm ci`.
+Existing ideas in `docs/blog-ideas.json` are imported once into an empty
+database, and that file is retained as a backup; later changes to the backup
+are not synchronized. If both files contain ideas before migration, the
+canvas reports a conflict rather than overwriting either file. SQLite detects
+stale canvas edits; copy any unsaved text before refreshing after a conflict.
+
+The extension lives in `.github/extensions/blog-editorial/`, requires Node.js
+22.13 or later for `node:sqlite`, and needs the project dependencies installed
+with `npm install` or `npm ci`.
 
 Browser tests use a small article and code-panel fixture in `tests/fixtures/`,
 served at `/__tests/article` only by the development server. It is not a blog
