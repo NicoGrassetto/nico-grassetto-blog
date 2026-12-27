@@ -1,5 +1,16 @@
 # Progress
 
+## 2026-12-27: Reading-list word cloud
+
+- Added a typographic word cloud directly below the reading list in the blog's
+  right column using a static placeholder list of random topics.
+- The cloud uses the existing text-theme tokens, varied weights and sizes, and
+  wrapping flex layout to remain contained at desktop and mobile widths.
+- Baseline `npm test` passed all 19 checks. Final `npm test` passed all 20
+  checks, including placement and 16-word rendering coverage.
+- Chromium desktop and mobile checks found no overflow or browser errors.
+  The mechanical design detector returned no findings.
+
 ## 2026-12-27: Add Nietzsche to the reading list
 
 - Added *Thus Spoke Zarathustra* by Friedrich Nietzsche to the blog reading

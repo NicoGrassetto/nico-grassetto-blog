@@ -2,6 +2,7 @@
 
 | Feature | State | Evidence |
 | --- | --- | --- |
+| Reading-list word cloud | Complete locally; deployment pending | Added a typographic, theme-aware placeholder word cloud below the reading list with varied word sizes and wrapping. All 20 production checks pass, and desktop/mobile Chromium checks found no overflow or browser errors. |
 | Remove decorative dot from globe recenter button | Complete locally; deployment pending | Removed the button's blue dot and unused CSS while retaining BRU, the live UTC clock, and the Brussels globe pin. All 19 production checks and both focused globe browser checks pass. |
 | Blog editorial canvas | Complete locally | Project extension in `.github/extensions/blog-editorial/` shows all posts and ideas without status tabs, with a status beside each item. It automatically refreshes posts and manages Markdown ideas in `docs/blog-ideas.sqlite`; desktop/mobile status and editing checks pass. |
 | Add Thus Spoke Zarathustra to the reading list | Complete locally; deployment pending | The blog reading list now includes *Thus Spoke Zarathustra* by Friedrich Nietzsche. Covered by the production assertion for rendered title and author; all 19 site checks pass. |

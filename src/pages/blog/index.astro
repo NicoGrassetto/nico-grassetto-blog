@@ -55,6 +55,25 @@ const books = [
 	{ title: "Thus Spoke Zarathustra", author: "Friedrich Nietzsche" },
 ];
 
+const readingWords = [
+	"systems",
+	"ideas",
+	"curiosity",
+	"patterns",
+	"distributed",
+	"design",
+	"communication",
+	"thinking",
+	"people",
+	"learning",
+	"craft",
+	"data",
+	"focus",
+	"software",
+	"wisdom",
+	"change",
+];
+
 const quotes = [
 	{ text: "The enemy of art is the absence of limitations.", author: "Orson Welles" },
 	{ text: "The most beautiful emotions are those which you are not able to explain.", author: "Charles Baudelaire" },
@@ -191,6 +210,11 @@ const quotes = [
 						</li>
 					))}
 				</ul>
+				<div class="reading-word-cloud" aria-label="Random reading topics">
+					{readingWords.map((word, index) => (
+						<span class={`word word-${(index % 5) + 1}`}>{word}</span>
+					))}
+				</div>
 			</div>
 		</div>
 	</div>
@@ -267,6 +291,58 @@ const quotes = [
 		color: var(--text-muted);
 		font-size: 0.875rem;
 		line-height: 1.25rem;
+	}
+
+	.reading-word-cloud {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: center;
+		gap: 0.25rem 0.625rem;
+		margin-top: 2.5rem;
+		max-width: 26rem;
+		line-height: 1.15;
+		text-align: center;
+	}
+
+	.word {
+		display: inline-block;
+		color: var(--text-muted);
+		white-space: nowrap;
+	}
+
+	.word:nth-child(3n) {
+		color: var(--text-secondary);
+	}
+
+	.word:nth-child(7n) {
+		color: var(--text-primary);
+	}
+
+	.word-1 {
+		font-size: 0.75rem;
+		font-weight: 400;
+	}
+
+	.word-2 {
+		font-size: 0.875rem;
+		font-weight: 400;
+	}
+
+	.word-3 {
+		font-size: 1.125rem;
+		font-weight: 400;
+	}
+
+	.word-4 {
+		font-size: 1.375rem;
+		font-weight: 600;
+	}
+
+	.word-5 {
+		font-size: 1.75rem;
+		font-weight: 600;
+		letter-spacing: -0.02em;
 	}
 
 	:global(.column-break-mobile) {
