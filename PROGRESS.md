@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-27: Restore the blog editorial canvas
+
+- The canvas extension failed to start because project dependencies were not
+  installed in this worktree; `js-yaml` was already declared in the manifest
+  and lockfile. Restored dependencies with `npm ci --no-audit --no-fund`,
+  reloaded extensions, and reopened the canvas.
+- The canvas refresh action returned all nine blog posts and the current ideas
+  revision. `npm test` passed all 19 checks after dependency restoration.
+- For a fresh worktree, install dependencies before opening this project canvas.
+
 ## 2026-12-27: Defer word cloud and retain the approved quote
 
 - Removed the word-cloud placeholder data, markup, and styles at the user's
