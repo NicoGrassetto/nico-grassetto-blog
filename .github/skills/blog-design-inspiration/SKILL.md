@@ -10,6 +10,7 @@ Use these blogs as references for visual direction, typography, layout, navigati
 ## Reference blogs
 
 - https://kitlangton.com/
+- https://www.craftz.dog/
 
 ## Workflow
 
