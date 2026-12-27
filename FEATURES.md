@@ -16,6 +16,6 @@
 | Name the blog Nico Grassetto | Complete locally; deployment pending | The generated `/blog/` page has the exact browser tab title `Nico Grassetto`; covered by `npm test`. |
 | Add Steal Like an Artist to the reading list | Complete locally; deployment pending | `src/pages/blog/index.astro` lists the book by Austin Kleon; `npm test` checks the rendered title and author. |
 | Blog design inspiration skill | Complete locally | Repository skill at `.github/skills/blog-design-inspiration/SKILL.md` provides `/blog-design-inspiration` guidance and links to `https://kitlangton.com/` and `https://www.craftz.dog/` as visual and editorial references. |
-| Blog post inspiration skill | Complete locally | Repository skill at `.github/skills/blog-post-inspiration/SKILL.md` provides `/blog-post-inspiration` guidance for original topics, outlines, and draft reviews. Its reference-post section is ready for user-supplied links; no sources have been added yet. |
+| Blog post inspiration skill | Complete locally | Repository skill at `.github/skills/blog-post-inspiration/SKILL.md` provides `/blog-post-inspiration` guidance for original topics, outlines, and draft reviews, referencing `https://geohot.github.io/blog/` and `https://openai.com/news/`. |
 
 Existing blog, article, RSS, case-study, and auxiliary URLs remain unchanged.

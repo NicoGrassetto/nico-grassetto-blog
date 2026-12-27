@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-27: Add blog post inspiration references
+
+- Added `https://geohot.github.io/blog/` and `https://openai.com/news/` to the
+  reference list in `.github/skills/blog-post-inspiration/SKILL.md`.
+- Updated the feature evidence. `git diff --check` passed; site tests are not
+  needed for this documentation-only change.
+
 ## 2026-12-27: Add blog post inspiration skill
 
 - Added `.github/skills/blog-post-inspiration/SKILL.md` for

@@ -9,7 +9,8 @@ Use these posts as references for topics, angles, structure, storytelling, and e
 
 ## Reference posts
 
-No reference posts added yet. Add links here as the user provides them.
+- https://geohot.github.io/blog/
+- https://openai.com/news/
 
 ## Workflow
 
