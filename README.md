@@ -30,6 +30,15 @@ My personal website and blog, built with Astro. The homepage redirects directly 
 
 - `/` immediately redirects to `/blog/`, configured in [astro.config.mjs](astro.config.mjs). GitHub Pages serves Astro's generated zero-delay HTML redirect, not a server-side HTTP redirect.
 - `/blog/` preserves the original three-column blog homepage, including the profile, projects, posts, reading list, and styling, in [src/pages/blog/index.astro](src/pages/blog/index.astro). The name in the introduction links to `/`, which redirects back to the blog.
+- The quote ticker sits between posts and the reading list, without a heading or
+  buttons. It spans the full column, with 8px gaps to its surrounding dividers.
+  Add quotes and authors to the `quotes` array in `src/pages/blog/index.astro`.
+  It uses 24px Georgia serif type and scrolls at approximately 103px/second,
+  matching the measured ticker speed on kitlangton.com. Hover pauses scrolling;
+  focusing or tapping the strip switches to a full, wrapped reading view.
+  Reduced motion and disabled JavaScript use that static view automatically.
+  The first quote is attributed to Orson Welles, as relayed by Henry Jaglom
+  ([source and provenance](https://quoteinvestigator.com/2014/05/24/art-limit/)).
 - `/blog/<slug>` keeps the existing article URLs. Posts remain in [src/content/blog/](src/content/blog/); do not rename existing slugs when reorganizing the site.
 - `/feed` remains the RSS subscription URL, with unchanged article links and GUIDs.
 - `/about` and the existing preview pages remain available.

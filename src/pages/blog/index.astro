@@ -7,6 +7,7 @@ import BlogPostCard from '../../components/BlogPostCard.astro';
 import HatchDivider from '../../components/HatchDivider.astro';
 import GitHubContributions from '../../components/GitHubContributions.astro';
 import DotGlobe from '../../components/DotGlobe.astro';
+import QuoteTicker from '../../components/QuoteTicker.astro';
 import profileImage from '../../assets/images/profile-photo.png';
 import microsoftLogo from '../../assets/images/logos/microsoft.png';
 import { getPublishedPosts } from '../../utils/getPublishedPosts';
@@ -51,6 +52,11 @@ const books = [
 	{ title: "Designing Data-Intensive Applications", author: "Martin Kleppmann" },
 	{ title: "Discourses and Selected Writings", author: "Epictetus" },
 	{ title: "Steal Like an Artist", author: "Austin Kleon" },
+];
+
+const quotes = [
+	{ text: "The enemy of art is the absence of limitations.", author: "Orson Welles" },
+	{ text: "The most beautiful emotions are those which you are not able to explain.", author: "Charles Baudelaire" },
 ];
 ---
 
@@ -154,7 +160,7 @@ const books = [
 			<DotGlobe />
 		</div>
 
-		<!-- Column 3: Blog Posts + Reading List -->
+		<!-- Column 3: Blog Posts + Quotes + Reading List -->
 		<div class="column">
 			<HatchDivider class="column-break-mobile" duration={24} offset={-15} />
 			<div class="column-section">
@@ -170,7 +176,9 @@ const books = [
 					))}
 				</div>
 			</div>
-			<HatchDivider duration={24} offset={-19} />
+			<HatchDivider class="quote-divider-before" duration={24} offset={-19} />
+			<QuoteTicker quotes={quotes} />
+			<HatchDivider class="quote-divider-after" duration={24} offset={-23} />
 			<div class="column-section">
 				<h2 class="section-header">READING LIST</h2>
 				<ul class="reading-list">
@@ -187,6 +195,14 @@ const books = [
 </Layout>
 
 <style>
+	:global(.column > .hatch-divider.quote-divider-before) {
+		margin-bottom: 0.5rem;
+	}
+
+	:global(.column > .hatch-divider.quote-divider-after) {
+		margin-top: 0.5rem;
+	}
+
 	.bio-timeline {
 		margin: 1.5rem 0 0 0;
 		display: flex;

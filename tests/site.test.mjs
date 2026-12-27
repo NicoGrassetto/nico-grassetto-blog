@@ -128,6 +128,21 @@ test('the blog preserves the original three-column design and sections', () => {
   assert.doesNotMatch(blog, /Discopilot|Project Helix|Event Driven Document Processing|Concurrency in Go|The Go Programming Language|100 Go Mistakes|Mining of Massive Datasets|Machine Learning Engineering/);
 });
 
+test('the blog places attributed quotes between posts and the reading list', () => {
+  const postsIndex = blog.indexOf('>POSTS</h2>');
+  const quotesIndex = blog.indexOf('data-quote-ticker');
+  const readingIndex = blog.indexOf('>READING LIST</h2>');
+  assert.ok(postsIndex !== -1 && quotesIndex > postsIndex && readingIndex > quotesIndex);
+  const section = blog.slice(quotesIndex, readingIndex);
+  assert.match(section, /The enemy of art is the absence of limitations\./);
+  assert.match(section, /<cite[^>]*>Orson Welles<\/cite>/);
+  assert.match(section, /The most beautiful emotions are those which you are not able to explain\./);
+  assert.match(section, /<cite[^>]*>Charles Baudelaire<\/cite>/);
+  assert.match(section, /class="quote-group" aria-hidden="true"/);
+  assert.doesNotMatch(section, /<button|>QUOTES<\/h2>/);
+  assert.match(blog, /aria-label="Favorite quotes" tabindex="0" data-quote-ticker/);
+});
+
 test('the blog lists Venture under projects and both accelerators under open source', () => {
   const projects = blog.match(/<h2 class="section-header"[^>]*>PROJECTS<\/h2>([\s\S]*?)<h2 class="section-header"[^>]*>OPEN SOURCE<\/h2>/);
   assert.ok(projects);

@@ -44,6 +44,31 @@
   and need committing to persist in Git. Revision checks detect stale saves,
   but simultaneous writes from separate processes are not locked.
 
+## 2026-12-27: Favorite quote ticker
+
+- Added `QuoteTicker.astro` between posts and the reading list, with no heading
+  or pause button. It spans the full column with 8px gaps to the surrounding
+  hatch dividers; spacing outside the ticker remains unchanged.
+- Uses 24px Georgia serif text and a seamless loop at 103.4px/second, matching
+  the measured reference ticker on kitlangton.com. A ResizeObserver keeps the
+  speed constant when the content or layout changes.
+- The editable `quotes` array in `src/pages/blog/index.astro` contains the
+  Welles quote and the user-provided Baudelaire quote. Welles's attribution
+  was checked against Henry Jaglom's reported account; the Baudelaire
+  attribution is user-supplied and has not been independently verified.
+- Hover pauses the animation. Keyboard focus or a tap reveals the full quotes;
+  reduced motion and disabled JavaScript also use the static reading view.
+  Duplicate animation content is hidden from screen readers.
+- Verification: baseline `npm test` passed all 15 checks; final `npm test`
+  passed all 16 checks. The quote ticker and affected hatch-divider Playwright
+  suites passed all 9 checks, including 1600px, 740px, and 390px layouts,
+  exact scrolling speed, serif sizing, edge-to-edge width, and 8px gaps.
+  The local browser preview confirmed both quotes and the compact spacing.
+  Touch-to-read and desktop/mobile captures were also checked. `git diff --check`
+  passed; the design hook reported no deterministic issues.
+- Standard startup remains `npm ci` / `npm run dev`; the local server is running
+  on port 4321. No deployment was performed.
+
 ## 2026-12-17: Add Cabarete pin to dotted globe
 
 - Added Cabarete, Dominican Republic (`19.7498°N, 70.4083°W`) to `GLOBE_PINS` in

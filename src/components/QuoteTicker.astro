@@ -1,0 +1,139 @@
+---
+export interface Props {
+	quotes: { text: string; author: string }[];
+}
+
+const { quotes } = Astro.props;
+---
+
+<section class="quote-ticker" aria-label="Favorite quotes" tabindex="0" data-quote-ticker>
+	<div class="quote-window">
+		<div class="quote-track">
+			{[false, true].map((duplicate) => (
+				<div class="quote-group" aria-hidden={duplicate ? 'true' : undefined}>
+					{quotes.map((quote) => (
+						<figure class="quote">
+							<blockquote><p>&ldquo;{quote.text}&rdquo;</p></blockquote>
+							<figcaption>&mdash; <cite>{quote.author}</cite></figcaption>
+							<span class="quote-separator" aria-hidden="true">&middot;</span>
+						</figure>
+					))}
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<script>
+	const pixelsPerSecond = 103.4;
+
+	for (const ticker of document.querySelectorAll<HTMLElement>('[data-quote-ticker]')) {
+		const track = ticker.querySelector<HTMLElement>('.quote-track')!;
+		const group = ticker.querySelector<HTMLElement>('.quote-group')!;
+		const observer = new ResizeObserver(() => {
+			const duration = group.getBoundingClientRect().width / pixelsPerSecond;
+			track.style.setProperty('--quote-duration', `${duration}s`);
+		});
+		observer.observe(group);
+		ticker.dataset.ready = 'true';
+	}
+</script>
+
+<style>
+	.quote-ticker {
+		flex-shrink: 0;
+	}
+
+	.quote-ticker:focus {
+		outline: none;
+	}
+
+	.quote-window {
+		container-type: inline-size;
+		overflow: hidden;
+		font-family: Georgia, 'Times New Roman', serif;
+	}
+
+	.quote-ticker:focus-visible .quote-window {
+		outline: 1px solid var(--text-muted);
+		outline-offset: 4px;
+	}
+
+	.quote-track {
+		width: 100%;
+	}
+
+	.quote {
+		margin: 0;
+		color: var(--text-secondary);
+		font-size: 1.5rem;
+		line-height: 1.4;
+	}
+
+	blockquote,
+	blockquote p {
+		margin: 0;
+	}
+
+	blockquote {
+		font-style: italic;
+	}
+
+	figcaption {
+		color: var(--text-muted);
+		font-size: 1.125rem;
+	}
+
+	cite {
+		font-style: normal;
+	}
+
+	.quote-group[aria-hidden="true"],
+	.quote-separator {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		[data-ready="true"]:not(:focus-within) .quote-window {
+			mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+		}
+
+		[data-ready="true"]:not(:focus-within) .quote-track {
+			display: flex;
+			width: max-content;
+			animation: quote-scroll var(--quote-duration) linear infinite;
+		}
+
+		[data-ready="true"]:not(:focus-within) .quote-group,
+		[data-ready="true"]:not(:focus-within) .quote {
+			display: flex;
+			align-items: baseline;
+			flex-shrink: 0;
+		}
+
+		[data-ready="true"]:not(:focus-within) .quote-group {
+			min-width: 100cqw;
+		}
+
+		[data-ready="true"]:not(:focus-within) .quote {
+			gap: 0.75rem;
+			white-space: nowrap;
+		}
+
+		[data-ready="true"]:not(:focus-within) .quote-separator {
+			display: block;
+			margin: 0 1.25rem;
+			color: var(--text-muted);
+		}
+
+		[data-quote-ticker]:hover .quote-track {
+			animation-play-state: paused;
+		}
+	}
+
+	@keyframes quote-scroll {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+</style>
