@@ -34,8 +34,8 @@ My personal website and blog, built with Astro. The homepage redirects directly 
   buttons. It spans the full column, with 8px gaps to its surrounding dividers.
   Add quotes and authors to the `quotes` array in `src/pages/blog/index.astro`.
   It uses 24px Georgia serif type and scrolls at approximately 103px/second,
-  matching the measured ticker speed on kitlangton.com. Hover pauses scrolling;
-  focusing or tapping the strip switches to a full, wrapped reading view.
+  matching the measured ticker speed on kitlangton.com. Scrolling continues
+  during hover; keyboard focus switches to a full, wrapped reading view.
   Reduced motion and disabled JavaScript use that static view automatically.
   The first quote is attributed to Orson Welles, as relayed by Henry Jaglom
   ([source and provenance](https://quoteinvestigator.com/2014/05/24/art-limit/)).

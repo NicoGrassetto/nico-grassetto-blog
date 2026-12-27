@@ -1,10 +1,25 @@
 # Progress
 
-## 2026-12-27: Quote hover pause and globe recenter indicator
+## 2026-12-27: Keep quote ticker moving on hover
+
+- Corrected hover behavior per the user's clarification: pointer hover no
+  longer pauses the ticker. Keyboard focus still switches to the readable
+  static quote layout.
+- Replaced the hover-pause browser assertion with a check that the animation
+  remains running and the text continues moving while hovered.
+- Baseline and final `npm test` passed all 19 checks. All 5 quote-ticker
+  Playwright checks passed, including animation continuity while hovered.
+  `git diff --check` passed and the refreshed local preview shows all three
+  quotes.
+
+## 2026-12-27: Globe recenter indicator and quote hover pause
 
 - Removed the decorative blue dot and its unused CSS from the globe recenter
   button. The `BRU` label, live UTC clock, Brussels pin, and recenter action
   remain unchanged.
+- The quote hover-pause behavior described in the original implementation note
+  below was subsequently removed; the latest behavior keeps scrolling during
+  hover, as recorded above.
 - Quote pointer entry now pauses the animation itself; pointer exit resumes it.
   This also handles animations resumed programmatically, which can override
   CSS's play state. Keyboard focus and reduced-motion behavior are unchanged.

@@ -36,13 +36,6 @@ const { quotes } = Astro.props;
 		});
 		observer.observe(group);
 		ticker.dataset.ready = 'true';
-
-		ticker.addEventListener('pointerenter', () => {
-			for (const animation of track.getAnimations()) animation.pause();
-		});
-		ticker.addEventListener('pointerleave', () => {
-			for (const animation of track.getAnimations()) animation.play();
-		});
 	}
 </script>
 
@@ -133,9 +126,6 @@ const { quotes } = Astro.props;
 			color: var(--text-muted);
 		}
 
-		[data-quote-ticker]:hover .quote-track {
-			animation-play-state: paused;
-		}
 	}
 
 	@keyframes quote-scroll {
