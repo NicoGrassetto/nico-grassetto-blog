@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-27: Inline editorial statuses
+
+- Removed status filter tabs from the editorial canvas. Published posts, drafts,
+  and ideas remain visible together, each with its status beside its title.
+- `npm test` passed all 18 checks before and after the change. Two focused
+  Playwright checks passed at desktop and mobile widths, including automatic
+  post refresh without losing unsaved idea text. The design detector returned
+  no findings; `git diff --check` passed.
+- Standard startup and SQLite storage are unchanged.
+
 ## 2026-12-27: SQLite ideas and Markdown editing
 
 - The editorial canvas now reads post statuses on open and checks for changes
