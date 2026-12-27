@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "blog-editorial",
+      "displayName": "Blog editorial",
+      "description": "Review published posts, drafts, and ideas in the blog repository.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "actions": [
+        {
+          "name": "refresh",
+          "description": "Read the current posts and ideas from the repository."
+        }
+      ]
+    }
+  ]
+}

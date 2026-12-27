@@ -1,5 +1,22 @@
 # Progress
 
+## 2026-12-27: Blog editorial canvas
+
+- Added the project-scoped Copilot canvas at `.github/extensions/blog-editorial/`.
+  It reads post frontmatter and lets the author add, edit, and delete ideas in
+  `docs/blog-ideas.json`, outside the public blog content collection.
+- Baseline `npm test` initially could not find Astro; `npm ci --no-audit
+  --no-fund` restored dependencies and all 15 existing checks passed.
+- After implementation, `npm test` passed 16 checks. The canvas was discovered,
+  opened, and refreshed through its runtime action, returning two published
+  posts and seven drafts. Invalid open input and reserved action names were
+  rejected. Desktop and mobile browser interactions were exercised with mocked
+  storage; the storage test verifies persistence and stale-revision rejection.
+- The design detector returned no findings; `git diff --check` passed. Standard
+  startup remains `npm install` / `npm run dev`. Ideas are repository-visible
+  and need committing to persist in Git. Revision checks detect stale saves,
+  but simultaneous writes from separate processes are not locked.
+
 ## 2026-12-17: Add Cabarete pin to dotted globe
 
 - Added Cabarete, Dominican Republic (`19.7498°N, 70.4083°W`) to `GLOBE_PINS` in

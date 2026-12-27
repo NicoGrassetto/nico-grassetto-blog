@@ -39,6 +39,20 @@ The former landing page is preserved in [src/archive/landing.astro](src/archive/
 
 The blog listing and RSS share [getPublishedPosts](src/utils/getPublishedPosts.ts). They exclude drafts and sort newest first. The existing development-only draft article previews remain unchanged.
 
+## Editorial canvas
+
+The project-scoped Copilot canvas **Blog editorial** lists published posts and
+drafts directly from `src/content/blog/`. Open it by asking Copilot to open the
+blog editorial canvas. Use its Ideas section to add, edit, or delete ideas;
+they are saved in [`docs/blog-ideas.json`](docs/blog-ideas.json), not published
+as posts. This file is tracked in the repository and is visible to anyone with
+repository access, so do not put private information in it. Changes to ideas
+need to be committed to persist in Git. Click Refresh to pick up external
+changes; if another edit conflicts with yours, refresh before saving again.
+
+The extension lives in `.github/extensions/blog-editorial/` and needs the
+project dependencies installed with `npm install` or `npm ci`.
+
 Browser tests use a small article and code-panel fixture in `tests/fixtures/`,
 served at `/__tests/article` only by the development server. It is not a blog
 post and is never included in the production build.
