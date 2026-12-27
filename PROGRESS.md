@@ -1,5 +1,16 @@
 # Progress
 
+## 2026-12-27: Add perfection and growth quotes
+
+- Added Salvador Dalí's "Don't be afraid of perfection. You will never attain
+  it!" and Gail Sheehy's "If we don't change, we don't grow. If we don't grow,
+  we are not really living." to the blog quote ticker.
+- Attributions were checked against *Diary of a Genius* (1964), p. 44, and
+  *Passages* (1976), p. 353, respectively. Wikiquote's source entries cite
+  these editions and page numbers.
+- Baseline and final `npm test` passed all 20 checks, including assertions for
+  both new quotes and attributions. `git diff --check` passed.
+
 ## 2026-12-27: Reading-list word cloud
 
 - Added a typographic word cloud directly below the reading list in the blog's
