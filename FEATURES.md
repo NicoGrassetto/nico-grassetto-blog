@@ -15,5 +15,6 @@
 | Preserve the former landing page without a public route | Complete locally; deployment pending | Original source retained in `src/archive/landing.astro`; production checks confirm it is not emitted. Chromium confirmed `/archive/landing/` and `/landing/` return 404. |
 | Name the blog Nico Grassetto | Complete locally; deployment pending | The generated `/blog/` page has the exact browser tab title `Nico Grassetto`; covered by `npm test`. |
 | Add Steal Like an Artist to the reading list | Complete locally; deployment pending | `src/pages/blog/index.astro` lists the book by Austin Kleon; `npm test` checks the rendered title and author. |
+| Blog design inspiration skill | Complete locally | Repository skill at `.github/skills/blog-design-inspiration/SKILL.md` provides `/blog-design-inspiration` guidance and links to `https://kitlangton.com/` as a visual and editorial reference. |
 
 Existing blog, article, RSS, case-study, and auxiliary URLs remain unchanged.

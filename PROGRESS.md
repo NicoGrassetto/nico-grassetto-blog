@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-12-27: Add blog design inspiration skill
+
+- Added repository skill `.github/skills/blog-design-inspiration/SKILL.md`
+  for the `/blog-design-inspiration` slash command.
+- Recorded `https://kitlangton.com/` as the first reference blog and added a
+  workflow for adapting reference qualities to the existing blog.
+- Restored dependencies with `npm ci --no-audit --no-fund` after the baseline
+  test initially found Astro unavailable.
+- Baseline `npm test` passed all 19 checks after dependency restoration.
+- No repository code or styling changed in this session.
+- Next step: add more reference blogs to the skill as the user provides them.
+
 ## 2026-12-27: Restore the blog editorial canvas
 
 - The canvas extension failed to start because project dependencies were not
