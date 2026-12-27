@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-12-27: Defer word cloud and retain the approved quote
+
+- Removed the word-cloud placeholder data, markup, and styles at the user's
+  request. The proposed evolution quote remains excluded; Dalí's perfection
+  quote is retained.
+- Integrated the latest `main`, preserving *Thus Spoke Zarathustra* by Friedrich
+  Nietzsche and both reading-list documentation entries.
+- Updated the quote-ticker browser checks for the fourth quote in the animated,
+  reduced-motion, and no-JavaScript layouts.
+- Baseline `npm test` passed all 20 checks. Final `npm test` passed all 19
+  checks, including absence of the word cloud and unapproved quote.
+- All 5 quote-ticker Playwright checks passed, covering 1600px, 740px, and 390px,
+  reduced motion, and disabled JavaScript. `git diff --check` passed.
+- Standard startup remains unchanged; the local preview was refreshed.
+
 ## 2026-12-27: Add Dalí perfection quote
 
 - Added Salvador Dalí's "Don't be afraid of perfection. You will never attain
@@ -11,6 +26,8 @@
 
 ## 2026-12-27: Reading-list word cloud
 
+- This local prototype was subsequently withdrawn at the user's request; the
+  latest state is recorded above.
 - Added a typographic word cloud directly below the reading list in the blog's
   right column using a static placeholder list of random topics.
 - The cloud uses the existing text-theme tokens, varied weights and sizes, and

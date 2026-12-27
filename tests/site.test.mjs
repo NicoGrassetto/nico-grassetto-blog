@@ -126,18 +126,8 @@ test('the blog preserves the original three-column design and sections', () => {
   assert.match(blog, /<span class="book-title"[^>]*>Discourses and Selected Writings<\/span>\s*<span class="book-author"[^>]*>by Epictetus<\/span>/);
   assert.match(blog, /<span class="book-title"[^>]*>Steal Like an Artist<\/span>\s*<span class="book-author"[^>]*>by Austin Kleon<\/span>/);
   assert.match(blog, /<span class="book-title"[^>]*>Thus Spoke Zarathustra<\/span>\s*<span class="book-author"[^>]*>by Friedrich Nietzsche<\/span>/);
+  assert.doesNotMatch(blog, /reading-word-cloud|Random reading topics/);
   assert.doesNotMatch(blog, /Discopilot|Project Helix|Event Driven Document Processing|Concurrency in Go|The Go Programming Language|100 Go Mistakes|Mining of Massive Datasets|Machine Learning Engineering/);
-});
-
-test('the blog places a random-topic word cloud below the reading list', () => {
-  const readingIndex = blog.indexOf('>READING LIST</h2>');
-  const cloudIndex = blog.indexOf('class="reading-word-cloud"');
-  assert.ok(readingIndex !== -1 && cloudIndex > readingIndex);
-  assert.match(blog.slice(cloudIndex), /aria-label="Random reading topics"/);
-  assert.equal([...blog.matchAll(/class="word word-[1-5]"/g)].length, 16);
-  assert.match(blog, /<span class="word word-[1-5]"[^>]*>systems<\/span>/);
-  assert.match(blog, /<span class="word word-[1-5]"[^>]*>distributed<\/span>/);
-  assert.match(blog, /<span class="word word-[1-5]"[^>]*>change<\/span>/);
 });
 
 test('the blog places attributed quotes between posts and the reading list', () => {
