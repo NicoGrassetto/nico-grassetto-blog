@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-27: Add blog post inspiration skill
+
+- Added `.github/skills/blog-post-inspiration/SKILL.md` for
+  `/blog-post-inspiration`, separate from the design-reference skill.
+- Includes guidance for original angles, outlines, and draft reviews while
+  preserving the author's voice and publication status.
+- The reference-post section is empty until the user supplies links.
+- Verified skill frontmatter and filename consistency; `git diff --check`
+  passed. Documentation-only change; site startup is unchanged.
+
 ## 2026-12-27: Add blog design inspiration skill
 
 - Added repository skill `.github/skills/blog-design-inspiration/SKILL.md`
