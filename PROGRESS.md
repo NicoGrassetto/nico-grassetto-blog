@@ -97,6 +97,14 @@
   passed.
 - Standard startup is unchanged.
 
+## 2026-12-27: Preserve the flow draft's editorial direction
+
+- Added a source-only editorial callout to the flow draft with the proposed
+  central question, five-part structure, material to move out, and the tension
+  between less micromanagement and more control. Article copy is unchanged.
+- The note is an HTML comment, so it does not appear in the rendered article.
+  No rewrite or research verification was performed.
+
 ## 2026-12-15: Copyedit and annotate the flow draft
 
 - Corrected spelling, grammar, punctuation, and broken list formatting in

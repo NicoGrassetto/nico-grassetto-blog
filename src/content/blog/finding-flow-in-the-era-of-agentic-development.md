@@ -5,6 +5,44 @@ description: "Finding deep focus and keeping a connection to the craft of progra
 draft: true
 ---
 
+<!--
+EDITORIAL CALLOUT: Structure to revisit when resuming this draft
+
+The draft currently mixes three competing directions: a personal essay about
+losing flow, a defence of software engineering, and a better agent workflow.
+Use this question as the spine:
+
+"I don't miss typing every line. I miss the connection between my decisions
+and the result. How can agentic development preserve that connection?"
+
+Suggested structure:
+1. What stopped feeling good? Open with the personal experience and delegation
+   spectrum. Distinguish generating more code from enjoying the work.
+2. Is the missing ingredient control? Connect ownership, professional identity,
+   steering difficulty, and DevX research. Treat control as a working hypothesis,
+   not an established explanation for everyone's experience.
+3. What should we delegate, and what should we keep? Delegate execution without
+   surrendering intent, architectural judgment, or verification. Use the
+   "engineering isn't dead" argument as support, not a separate manifesto.
+4. What would a flow-preserving workflow look like? Small scopes, explicit
+   intent, fast feedback, inspectable changes, and deliberate verification.
+   Explain which earlier problem each addresses. Put the commands and the
+   specification / implementation / refinement loop here.
+5. What am I going to try? Finish with a personal experiment rather than a
+   universal prescription: what changes, and what would make it feel better?
+
+Move out or reduce: the full AI-limitations taxonomy, four engineering levers,
+education and junior/senior career arguments, and catalogue of harnesses.
+Keep only what explains this workflow; save the rest for another post.
+
+Keep the central tension: less micromanagement, but more control. What kind of
+control matters: choosing every implementation detail, or setting boundaries
+and being able to understand and redirect the result?
+
+This is a revision note, not article copy. Do not automatically rewrite the
+draft or present its research claims as verified.
+-->
+
 <aside class="flow-topic-key" aria-label="Topic colour key">
   <strong>Topic key</strong>
   <mark class="flow-topic" data-topic="flow">Flow and ownership</mark>
