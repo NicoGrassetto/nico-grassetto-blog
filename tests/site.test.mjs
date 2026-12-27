@@ -154,8 +154,7 @@ test('the blog places attributed quotes between posts and the reading list', () 
   assert.match(section, /<cite[^>]*>Kent Beck<\/cite>/);
   assert.match(section, /Don(?:'|&#39;)t be afraid of perfection\. You will never attain it!/);
   assert.match(section, /<cite[^>]*>Salvador Dal(?:í|&#237;)<\/cite>/);
-  assert.match(section, /If we don(?:'|&#39;)t change, we don(?:'|&#39;)t grow\. If we don(?:'|&#39;)t grow, we are not really living\./);
-  assert.match(section, /<cite[^>]*>Gail Sheehy<\/cite>/);
+  assert.doesNotMatch(section, /Gail Sheehy|If we don(?:'|&#39;)t change, we don(?:'|&#39;)t grow/);
   assert.match(section, /class="quote-group" aria-hidden="true"/);
   assert.doesNotMatch(section, /<button|>QUOTES<\/h2>/);
   assert.match(blog, /aria-label="Favorite quotes" tabindex="0" data-quote-ticker/);
