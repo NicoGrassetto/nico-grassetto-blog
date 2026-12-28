@@ -326,3 +326,14 @@
 - Next step: merge to `main` for the existing GitHub Pages deployment, then
   verify the redirect on the custom domain. No live deployment was performed
   in this session.
+# 2026-12-28: Add AI adoption sweet spot blog idea
+
+- Added "Finding the sweet spot for AI adoption" to
+  `docs/blog-ideas.sqlite`.
+- Preserved the supplied note verbatim, including its original spelling and
+  punctuation, as the idea's Markdown notes.
+- Restored dependencies with `npm ci --no-audit --no-fund` after the baseline
+  initially found `astro` unavailable.
+- Final `npm test` passed all 19 checks.
+- Next step: turn the idea into an outline or draft only when the author
+  requests it.
