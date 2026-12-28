@@ -1,0 +1,4 @@
+# Ideas for Later
+
+- [ ] Finish the Rubik's Cube implementation and swap the order within the column.
+- [ ] Explore what to do with the empty space after the last column; perhaps add something newspaper-inspired (specific idea TBD).

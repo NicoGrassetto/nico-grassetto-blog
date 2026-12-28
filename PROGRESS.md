@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-28: Capture future blog layout ideas
+
+- Added `.github/IDEAS.md` with the Rubik's Cube/column-order idea and the
+  undecided newspaper-inspired use for the empty space after the last column.
+- Baseline `npm test` initially could not find Astro; after `npm ci --no-audit
+  --no-fund`, all 19 production checks passed.
+
 ## 2026-12-27: Add blog post inspiration references
 
 - Added `https://geohot.github.io/blog/` and `https://openai.com/news/` to the
