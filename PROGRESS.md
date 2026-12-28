@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-28: Capture AI-native cleanup idea
+
+- Added a broad cleanup/reorganization idea to `.github/IDEAS.md`, including
+  exploring a more AI-native project structure with clear agentic organization.
+- Baseline `npm test` passed all 19 production checks.
+
 ## 2026-12-28: Capture future blog layout ideas
 
 - Added `.github/IDEAS.md` with the Rubik's Cube/column-order idea and the

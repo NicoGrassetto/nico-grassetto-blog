@@ -2,7 +2,7 @@
 
 | Feature | State | Evidence |
 | --- | --- | --- |
-| Future blog layout ideas | Captured | `.github/IDEAS.md` tracks finishing the Rubik's Cube implementation, swapping the order within the column, and exploring a newspaper-inspired use for the empty space after the last column. |
+| Future blog layout ideas | Captured | `.github/IDEAS.md` tracks finishing the Rubik's Cube implementation, swapping the order within the column, exploring a newspaper-inspired use for the empty space after the last column, and a broad cleanup/reorganization toward an AI-native, agentic structure. |
 | Reading-list word cloud | Deferred | The user postponed this feature. Its placeholder data, markup, and styles were removed; the reading list remains unchanged. |
 | Remove decorative dot from globe recenter button | Complete locally; deployment pending | Removed the button's blue dot and unused CSS while retaining BRU, the live UTC clock, and the Brussels globe pin. All 19 production checks and both focused globe browser checks pass. |
 | Blog editorial canvas | Complete locally | Project extension in `.github/extensions/blog-editorial/` shows all posts and ideas without status tabs, with a status beside each item. It automatically refreshes posts and manages Markdown ideas in `docs/blog-ideas.sqlite`; desktop/mobile status and editing checks pass. If a fresh worktree fails to load the extension because `js-yaml` cannot be resolved, install project dependencies with `npm ci` and reload extensions. |
