@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-30: Add Skills project
+
+- Added NicoGrassetto/skills to the blog Projects section with the TOOL badge
+  and a repository-derived description.
+- Updated the production regression assertion for the project link and title.
+- Restored dependencies with `npm ci --no-audit --no-fund` after the baseline
+  could not find Astro.
+- Baseline and final `npm test` passed all 19 checks.
+- `git diff --check` passed.
+
 ## 2026-12-28: Capture AI-native cleanup idea
 
 - Added a broad cleanup/reorganization idea to `.github/IDEAS.md`, including

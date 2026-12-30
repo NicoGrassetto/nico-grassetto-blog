@@ -2,6 +2,7 @@
 
 | Feature | State | Evidence |
 | --- | --- | --- |
+| Add Skills project | Complete locally | The blog Projects section links to `https://github.com/NicoGrassetto/skills` with the title "Skills", badge "TOOL", and a repository-derived description. Production regression coverage verifies the project link and title. |
 | Future blog layout ideas | Captured | `.github/IDEAS.md` tracks finishing the Rubik's Cube implementation, swapping the order within the column, exploring a newspaper-inspired use for the empty space after the last column, and a broad cleanup/reorganization toward an AI-native, agentic structure. |
 | AI adoption sweet spot blog post idea | Complete locally | Added "Finding the sweet spot for AI adoption" to `docs/blog-ideas.sqlite` with the supplied note preserved verbatim. The SQLite-backed editorial list remains the source of truth. |
 | Reading-list word cloud | Deferred | The user postponed this feature. Its placeholder data, markup, and styles were removed; the reading list remains unchanged. |

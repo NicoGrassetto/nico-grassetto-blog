@@ -150,9 +150,11 @@ test('the blog places attributed quotes between posts and the reading list', () 
   assert.match(blog, /aria-label="Favorite quotes" tabindex="0" data-quote-ticker/);
 });
 
-test('the blog lists Venture under projects and both accelerators under open source', () => {
+test('the blog lists Skills and Venture under projects and both accelerators under open source', () => {
   const projects = blog.match(/<h2 class="section-header"[^>]*>PROJECTS<\/h2>([\s\S]*?)<h2 class="section-header"[^>]*>OPEN SOURCE<\/h2>/);
   assert.ok(projects);
+  assert.match(projects[1], /href="https:\/\/github\.com\/NicoGrassetto\/skills"/);
+  assert.match(projects[1], /class="project-title"[^>]*>Skills<\/span>/);
   assert.match(projects[1], /href="https:\/\/github\.com\/NicoGrassetto\/Venture"/);
   assert.match(projects[1], /class="project-title"[^>]*>Venture<\/span>/);
   const section = blog.match(/<h2 class="section-header"[^>]*>OPEN SOURCE<\/h2>([\s\S]*?)<!-- Column 3/);
